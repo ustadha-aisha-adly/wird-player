@@ -15,7 +15,7 @@ if(!A.getItem('hizbLang'))A.setItem('hizbLang','ar');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6c93a">
-<meta name="build" content="b18">
+<meta name="build" content="b19">
 <link rel="manifest" href="manifest.webmanifest">
 <title>وردي</title>
 <style>
@@ -226,6 +226,11 @@ function startIdx(vs,h){ var k=WSTART[h]; if(!k||!vs) return 0; for(var i=0;i<vs
 var IA='https://archive.org/download/64kb---ayat--alhosary--moratal--by----qasr--almonfasel----radio--recording----';
 var audio=new Audio(); audio.preload='auto';
 var plan=null, parts=[], cur=-1, idx=0, repLeft=1, speed=1, rep=1, verses=[], playing=false, left=900, LIMIT=900, tick=null, tmKey=null, pausedByTimer=false, chainGuard=0, tmDeadline=0;
+/* نسخة جديدة لمفاتيح التايمر: أي قيمة قديمة بايظة تتشال خالص */
+var TMP='wtm2.';
+(function(){ try{ for(var i=localStorage.length-1;i>=0;i--){ var k=localStorage.key(i); if(!k) continue;
+  var bare=k.replace(/^wardy\./,'');
+  if(bare.indexOf('tm.')===0 || bare.indexOf('wtm.')===0) localStorage.removeItem(bare) } }catch(e){} })();
 var cyclesLeft=1, seqOn=false, seqPos=0, seqCycles=1, seqLeft=1, single=false, singleSrc='';
 
 function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
@@ -297,23 +302,25 @@ function setBar(){
 
 function stopTick(){ if(tick){ clearInterval(tick); tick=null } }
 function chainOn(){ chainGuard=Date.now()+5000 }
-function saveLeft(){ var p=partByKey(tmKey); if(!p) return; localStorage.setItem('tm.'+p.key, String(Math.max(0,Math.min(LIMIT,left)))) }
+function saveLeft(){ var p=partByKey(tmKey); if(!p) return; try{ localStorage.setItem(TMP+p.key, String(Math.max(0,Math.min(LIMIT,left)))) }catch(e){} }
 /* العد من وقت بداية حقيقي: deadline = Date.now() + فاضل×1000 — مفيش عد طالع أبدًا */
 function armTimer(){ if(!tmDeadline && left>0) tmDeadline=Date.now()+left*1000 }
 function freeze(){
   if(tmDeadline){ left=Math.max(0,Math.min(LIMIT,Math.ceil((tmDeadline-Date.now())/1000))); tmDeadline=0; saveLeft(); setBar(); updateTimes() }
 }
 function paintTimer(){
-  if(!tmDeadline) return;
+  if(!tmDeadline){ stopTick(); return }
   var ms=tmDeadline-Date.now();
-  if(ms<=0){
-    left=0; tmDeadline=0; saveLeft(); stopTick();
+  if(!(ms>0)){                       /* وصل صفر أو عدّى: نقفل ونمسح المؤقّت */
+    left=0; tmDeadline=0; stopTick(); saveLeft();
     try{ audio.pause() }catch(e){}
     playing=false; pausedByTimer=true; syncBtn(); setBar(); updateTimes(); renderParts();
     toast('خلص الوقت — دوسي على الساعة تبدأ ١٥ دقيقة من الأول');
     return;
   }
-  var nl=Math.min(LIMIT,Math.max(1,Math.ceil(ms/1000)));
+  var nl=Math.ceil(ms/1000);
+  if(!(nl>=0)) nl=0;
+  if(nl>LIMIT) nl=LIMIT;
   if(nl!==left){ left=nl; saveLeft(); setBar(); updateTimes() }
 }
 function tickStart(){
@@ -337,10 +344,12 @@ function activeTo(i){
 function startTimer(i){
   var p=parts[i]; if(!p) return;
   var isCur=(cur>=0 && parts[cur] && parts[cur].key===p.key);
-  activeTo(i);
+  /* ١) الحالة الجديدة الأول — قبل أي قراءة أو تشغيل: ٩٠٠ ثانية من دلوقتي */
   stopTick();
-  left=LIMIT; tmDeadline=0; pausedByTimer=false;
-  saveLeft(); renderParts(); setBar(); updateTimes();
+  if(tmKey && tmKey!==p.key) saveLeft();   /* قيمة الجزء القديم تتقفل زي ما هي */
+  tmKey=p.key; left=LIMIT; tmDeadline=0; pausedByTimer=false;
+  saveLeft(); renderParts(); setBar(); updateTimes();   /* الشاشة تبقى ١٥:٠٠ فورًا */
+  /* ٢) بعدين الصوت */
   if(isCur && audio.src){
     var pr=audio.play(); if(pr&&pr.catch) pr.catch(function(){ playing=false; syncBtn() });
   } else {
@@ -352,7 +361,7 @@ function startTimer(i){
 function partRep(p){ var v=localStorage.getItem('rep.'+p.key); var n=v?+v:1; return (isNaN(n)||n<1)?1:n }
 function setPartRep(p,n){ localStorage.setItem('rep.'+p.key, String(n)); if(cur>=0 && parts[cur].key===p.key) cyclesLeft=Math.max(cyclesLeft,1) }
 function wirdRep(){ var v=localStorage.getItem('repall'); var n=v?+v:1; return (isNaN(n)||n<1)?1:n }
-function leftOf(p){ var v=localStorage.getItem('tm.'+p.key); if(v===null) return LIMIT; var n=+v; return (isNaN(n)||n<0)?LIMIT:n }
+function leftOf(p){ var v=null; try{ v=localStorage.getItem(TMP+p.key) }catch(e){} if(v===null) return LIMIT; var n=+v; if(isNaN(n)||n<0) return 0; return Math.min(LIMIT,n) }
 
 function playVerse(i){
   if(!verses.length) return;
