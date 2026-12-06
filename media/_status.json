@@ -1,60 +1,225 @@
 {
- "at": "2026-12-06T07:09:09Z",
+ "at": "2026-12-06T07:15:32Z",
  "report": [
   {
-   "hizb": 22,
-   "status": "failed",
-   "error": "[Errno 2] No such file or directory: 'ffprobe'"
+   "hizb": 21,
+   "status": "built",
+   "pages": [
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207,
+    208,
+    209,
+    210,
+    211
+   ],
+   "verses": 68,
+   "audio_bytes": 6497193,
+   "dur": 1625.27,
+   "img_bytes": 2410588
   },
   {
-   "hizb": 21,
-   "status": "failed",
-   "error": "[Errno 2] No such file or directory: 'ffprobe'"
+   "hizb": 22,
+   "status": "built",
+   "pages": [
+    212,
+    213,
+    214,
+    215,
+    216,
+    217,
+    218,
+    219,
+    220,
+    221
+   ],
+   "verses": 89,
+   "audio_bytes": 6169199,
+   "dur": 1543.61,
+   "img_bytes": 2341136
   },
   {
    "hizb": 15,
-   "status": "failed",
-   "error": "[Errno 2] No such file or directory: 'ffprobe'"
+   "status": "built",
+   "pages": [
+    142,
+    143,
+    144,
+    145,
+    146,
+    147,
+    148,
+    149,
+    150
+   ],
+   "verses": 55,
+   "audio_bytes": 5651766,
+   "dur": 1413.71,
+   "img_bytes": 1978926
   },
   {
    "hizb": 20,
-   "status": "failed",
-   "error": "[Errno 2] No such file or directory: 'ffprobe'"
+   "status": "built",
+   "pages": [
+    192,
+    193,
+    194,
+    195,
+    196,
+    197,
+    198,
+    199,
+    200
+   ],
+   "verses": 55,
+   "audio_bytes": 5813620,
+   "dur": 1454.17,
+   "img_bytes": 1951692
   },
   {
    "hizb": 14,
-   "status": "failed",
-   "error": "[Errno 2] No such file or directory: 'ffprobe'"
+   "status": "built",
+   "pages": [
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    138,
+    139,
+    140,
+    141
+   ],
+   "verses": 75,
+   "audio_bytes": 6560722,
+   "dur": 1641.27,
+   "img_bytes": 2296582
   },
   {
    "hizb": 23,
-   "status": "failed",
-   "error": "[Errno 2] No such file or directory: 'ffprobe'"
+   "status": "built",
+   "pages": [
+    222,
+    223,
+    224,
+    225,
+    226,
+    227,
+    228,
+    229,
+    230
+   ],
+   "verses": 76,
+   "audio_bytes": 6083413,
+   "dur": 1521.96,
+   "img_bytes": 2074402
   },
   {
    "hizb": 16,
-   "status": "failed",
-   "error": "[Errno 2] No such file or directory: 'ffprobe'"
+   "status": "built",
+   "pages": [
+    151,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    160,
+    161
+   ],
+   "verses": 87,
+   "audio_bytes": 7141477,
+   "dur": 1786.65,
+   "img_bytes": 2500156
   },
   {
    "hizb": 24,
-   "status": "failed",
-   "error": "[Errno 2] No such file or directory: 'ffprobe'"
+   "status": "built",
+   "pages": [
+    231,
+    232,
+    233,
+    234,
+    235,
+    236,
+    237,
+    238,
+    239,
+    240,
+    241
+   ],
+   "verses": 94,
+   "audio_bytes": 7070110,
+   "dur": 1768.92,
+   "img_bytes": 2473502
   },
   {
    "hizb": 17,
-   "status": "failed",
-   "error": "[Errno 2] No such file or directory: 'ffprobe'"
+   "status": "built",
+   "pages": [
+    162,
+    163,
+    164,
+    165,
+    166,
+    167,
+    168,
+    169,
+    170,
+    171,
+    172
+   ],
+   "verses": 83,
+   "audio_bytes": 6345160,
+   "dur": 1587.5,
+   "img_bytes": 2466350
   },
   {
    "hizb": 25,
-   "status": "failed",
-   "error": "[Errno 2] No such file or directory: 'ffprobe'"
+   "status": "built",
+   "pages": [
+    242,
+    243,
+    244,
+    245,
+    246,
+    247,
+    248,
+    249,
+    250,
+    251
+   ],
+   "verses": 77,
+   "audio_bytes": 6828216,
+   "dur": 1708.17,
+   "img_bytes": 2261454
   },
   {
    "hizb": 18,
-   "status": "failed",
-   "error": "[Errno 2] No such file or directory: 'ffprobe'"
+   "status": "built",
+   "pages": [
+    173,
+    174,
+    175,
+    176,
+    177,
+    178,
+    179,
+    180,
+    181
+   ],
+   "verses": 76,
+   "audio_bytes": 5858969,
+   "dur": 1465.84,
+   "img_bytes": 2040120
   }
  ]
 }
