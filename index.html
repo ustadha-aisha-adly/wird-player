@@ -22,7 +22,11 @@ if(!A.getItem('hizbLang'))A.setItem('hizbLang','ar');
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{background:#fdf9f9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg fill='%23f9d3e4'%3E%3Ccircle cx='45' cy='30' r='9'/%3E%3Ccircle cx='58' cy='40' r='9'/%3E%3Ccircle cx='53' cy='55' r='9'/%3E%3Ccircle cx='37' cy='55' r='9'/%3E%3Ccircle cx='32' cy='40' r='9'/%3E%3C/g%3E%3Ccircle cx='45' cy='44' r='6' fill='%23f2a9c6'/%3E%3C/svg%3E") repeat;color:var(--ink);font-family:"Segoe UI",Tahoma,system-ui,sans-serif;padding-bottom:40px}
-#topbar{position:sticky;top:0;z-index:60;background:linear-gradient(180deg,#fffdf6,#fff);border-bottom:3px solid var(--yel);box-shadow:0 6px 18px rgba(90,43,140,.10);padding:10px 12px 12px}
+#topbar{position:sticky;top:0;z-index:60;background:linear-gradient(180deg,#fffdf6,#fff);border-bottom:3px solid var(--yel);box-shadow:0 6px 18px rgba(90,43,140,.10);padding:10px 12px 12px;transition:transform .22s ease,padding .18s ease}
+#topbar.hide{transform:translateY(-110%)}
+#topbar.mini{padding:4px 12px}
+#topbar.mini .ctl{display:none}
+#barToggle{width:40px;height:40px;flex:0 0 auto;background:#fff;border:2px solid var(--pink);color:var(--pur);border-radius:12px;font-size:15px;padding:0}
 .tbrow{display:flex;align-items:center;gap:10px;justify-content:space-between}
 #tbTitle{font-weight:800;font-size:19px;color:var(--pur);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tbTime{font-weight:800;font-size:20px;color:var(--teal2);font-variant-numeric:tabular-nums;background:#fff;border:2px solid var(--pink);border-radius:14px;padding:2px 10px;font-family:inherit;cursor:pointer}
@@ -65,7 +69,7 @@ td:first-child{color:var(--teal2);font-weight:900}
 tr.sel td{background:#fff9e6}
 tr:hover td{background:var(--pinkbg)}
 tr.rest td{color:var(--mute);font-weight:800}
-#imgov{position:fixed;inset:0;z-index:55;background:#f7f3ec;overflow:auto;padding:8px;display:none}
+#imgov{position:fixed;inset:0;z-index:55;background:#f7f3ec;overflow:auto;padding:8px;padding-top:calc(var(--barh,80px) + 8px);display:none}
 #imgov.open{display:block}
 #imgov img{display:block;width:100%;max-width:760px;margin:0 auto 10px;background:#fff;border-radius:8px}
 #imgClose{position:fixed;inset-inline-end:14px;bottom:18px;z-index:70;background:var(--pur);color:#fff;border-radius:50%;width:58px;height:58px;font-size:22px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
@@ -107,6 +111,7 @@ tr.rest td{color:var(--mute);font-weight:800}
     <button class="pill" id="back">رجوع</button>
     <div id="tbTitle">وردي</div>
     <button id="tbTime" title="ابدأ ١٥ دقيقة">⏱ ١٥:٠٠</button>
+    <button id="barToggle" title="اطوي الشريط">▲</button>
   </div>
   <div class="ctl">
     <button class="big" id="play">▶ تشغيل</button>
@@ -334,6 +339,11 @@ function openImages(p){
     ov.appendChild(im);
   });
   ov.classList.add('open'); document.getElementById('imgClose').hidden=false;
+  try{ history.pushState({day:CURK,img:1},'','#'+CURK) }catch(e){}
+}
+function closeImgNow(){
+  var ov=document.getElementById('imgov'); ov.classList.remove('open');
+  document.getElementById('imgClose').hidden=true; ov.scrollTop=0;
 }
 
 function dlUI(show,title,sub,pct){
@@ -397,7 +407,9 @@ document.getElementById('dlcancel').onclick=function(){
   dlUI(false);
 };
 document.getElementById('dlretry').onclick=function(){ if(dlPart){ var q=dlPart; ensurePart(q).then(function(){}) } };
-document.getElementById('imgClose').onclick=function(){ document.getElementById('imgov').classList.remove('open'); this.hidden=true };
+document.getElementById('imgClose').onclick=function(){
+  if(history.state && history.state.img){ history.back(); } else { closeImgNow(); }
+};
 
 document.getElementById('play').onclick=function(){
   if(cur<0){ if(parts.length) startPart(0,true); return }
@@ -414,6 +426,33 @@ function stepDay(delta){
   var y=document.getElementById('parts').getBoundingClientRect().top+window.pageYOffset-110;
   window.scrollTo({top:y,behavior:'smooth'});
 }
+function barH(){
+  var tb=document.getElementById('topbar');
+  document.documentElement.style.setProperty('--barh',(tb?tb.offsetHeight:0)+'px');
+}
+var barMini=(localStorage.getItem('barmini')==='1');
+function applyBar(){
+  var tb=document.getElementById('topbar');
+  tb.classList.toggle('mini',barMini);
+  document.getElementById('barToggle').textContent = barMini?'▼':'▲';
+  localStorage.setItem('barmini',barMini?'1':'0');
+  barH();
+}
+document.getElementById('barToggle').onclick=function(){ barMini=!barMini; applyBar(); };
+window.addEventListener('resize',barH);
+(function(){
+  var lastY=0, tb=document.getElementById('topbar');
+  function onScroll(el,getY){
+    var y=getY();
+    if(y>lastY+12 && y>60){ tb.classList.add('hide') }
+    else if(y<lastY-12 || y<=60){ tb.classList.remove('hide') }
+    lastY=y;
+  }
+  window.addEventListener('scroll',function(){ onScroll(window,function(){return window.pageYOffset}) },{passive:true});
+  var ov=document.getElementById('imgov');
+  if(ov) ov.addEventListener('scroll',function(){ onScroll(ov,function(){return ov.scrollTop}) },{passive:true});
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden){ tb.classList.remove('hide') } });
+})();
 document.getElementById('pall').onclick=function(){ playAll() };
 document.getElementById('pallrep').onchange=function(){ localStorage.setItem('repall',this.value); if(seqOn) seqLeft=+this.value };
 document.getElementById('tbTime').onclick=function(){
@@ -422,13 +461,18 @@ document.getElementById('tbTime').onclick=function(){
 document.getElementById('prevDay').onclick=function(){ stepDay(-1) };
 document.getElementById('nextDay').onclick=function(){ stepDay(1) };
 document.getElementById('back').onclick=function(){
+  if(document.getElementById('imgov').classList.contains('open')){
+    if(history.state && history.state.img){ history.back(); } else { closeImgNow(); }
+    return;
+  }
   if(history.state && history.state.day && history.state.day!==TODAYK){ history.back(); return }
-  showDay(TODAYK,true);
-  var y=document.getElementById('parts').getBoundingClientRect().top+window.pageYOffset-110;
-  window.scrollTo({top:y,behavior:'smooth'});
+  window.scrollTo({top:0,behavior:'smooth'});
 };
 window.addEventListener('popstate',function(e){
-  var k=(e.state&&e.state.day)||TODAYK; showDay(k,false);
+  var st=e.state||{};
+  var ov=document.getElementById('imgov');
+  if(ov && ov.classList.contains('open')){ closeImgNow(); if(!st.day || st.day===CURK) return; }
+  var k=st.day||TODAYK; showDay(k,false);
 });
 
 (function initSelects(){
@@ -469,7 +513,7 @@ fetch('plan.json?cb='+Date.now()).then(function(r){return r.json()}).then(functi
   var k=map[t.getDay()], d=j.days[k]||{};
   TODAYK=k; try{ history.replaceState({day:k},'','#'+k) }catch(e){}
   showDay(k,false);
-  renderWeek(); updateCacheLine();
+  renderWeek(); updateCacheLine(); applyBar();
 }).catch(function(){
   document.getElementById('daySub').textContent='تعذّر تحميل خطة الأسبوع (plan.json)';
 });
