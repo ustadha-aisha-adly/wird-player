@@ -1,12 +1,14 @@
-var C='wird-player-v4',F=['./','./index.html','./manifest.webmanifest','./plan.json'];
-self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return Promise.all(F.map(function(u){return c.add(u).catch(function(){})}))}).then(function(){return self.skipWaiting()}))});
+var C='wird-player-v5';
+self.addEventListener('install',function(e){self.skipWaiting();e.waitUntil(caches.open(C).then(function(c){return c.addAll(['./','./index.html','./manifest.webmanifest','./plan.json']).catch(function(){})}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==C&&x.indexOf('wird-player-')===0}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
+self.addEventListener('message',function(e){if(e.data==='skip'){self.skipWaiting()}});
 self.addEventListener('fetch',function(e){
   if(e.request.method!=='GET')return;
-  if(new URL(e.request.url).origin!==location.origin)return;
-  if(e.request.url.indexOf('/time-audio/')>-1)return;
+  var u=new URL(e.request.url);
+  if(u.origin!==location.origin)return;
+  if(u.pathname.indexOf('/media/')>-1)return;
   e.respondWith(fetch(e.request,{cache:'no-store'}).then(function(r){
-    if(r&&r.ok&&new URL(e.request.url).origin===location.origin){var cp=r.clone();caches.open(C).then(function(c){c.put(e.request,cp)})}
+    if(r&&r.ok){var cp=r.clone();caches.open(C).then(function(c){c.put(e.request,cp)})}
     return r;
   }).catch(function(){return caches.match(e.request,{ignoreSearch:true}).then(function(r){return r||caches.match('./index.html')})}));
 });
