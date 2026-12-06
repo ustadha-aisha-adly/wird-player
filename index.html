@@ -15,7 +15,7 @@ if(!A.getItem('hizbLang'))A.setItem('hizbLang','ar');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6c93a">
-<meta name="build" content="b12">
+<meta name="build" content="b13">
 <link rel="manifest" href="manifest.webmanifest">
 <title>وردي</title>
 <style>
@@ -56,7 +56,10 @@ h1.day{font-size:26px;margin:8px 0 4px;color:var(--pur);font-weight:900}
 .sub2{font-size:12px;color:var(--mute);font-weight:700}
 .pname{font-size:15px;font-weight:900;color:var(--teal2);line-height:1.25}
 .phizb{font-size:17px;font-weight:900;color:#0f8f86;background:var(--pinkbg);border-radius:12px;padding:3px 10px}
-.ptime.run{background:var(--pur);color:#fff;border:2px solid var(--pur)}
+.ptime.run{background:var(--pur);color:#fff;border:2px solid var(--pur);animation:tpulse 1.6s infinite}
+@keyframes tpulse{0%,100%{box-shadow:0 0 0 0 rgba(90,43,140,.45)}50%{box-shadow:0 0 0 7px rgba(90,43,140,0)}}
+.part.timing{border-color:var(--teal);box-shadow:0 0 0 3px rgba(45,179,154,.35),0 6px 16px rgba(45,179,154,.22)}
+.part.timing .pnum{background:var(--pur)}
 .ptime{font-size:13px;font-weight:900;color:var(--pur);font-variant-numeric:tabular-nums;background:#fff;border:2px solid var(--pink);border-radius:12px;padding:0;font-family:inherit;cursor:pointer;flex:1.5;min-height:46px}
 .pacts{display:flex;flex-direction:row;gap:6px;width:100%;justify-content:center}
 .pacts .img{background:#e6f7f3;color:var(--teal2);border:2px solid #bfe9e0;border-radius:12px;min-height:46px;font-size:19px;flex:1}
@@ -208,7 +211,7 @@ var RUBP=[1,5,7,9,11,14,17,19,22,24,27,29,32,34,37,39,42,44,46,49,51,54,56,59,62
 var REC='Husary_128kbps', RECNAME='الشيخ محمود خليل الحصري — قصر المنفصل (نسخة الإذاعة)';
 var IA='https://archive.org/download/64kb---ayat--alhosary--moratal--by----qasr--almonfasel----radio--recording----';
 var audio=new Audio(); audio.preload='auto';
-var plan=null, parts=[], cur=-1, idx=0, repLeft=1, speed=1, rep=1, verses=[], playing=false, left=900, LIMIT=900, tick=null, tmKey=null, pausedByTimer=false;
+var plan=null, parts=[], cur=-1, idx=0, repLeft=1, speed=1, rep=1, verses=[], playing=false, left=900, LIMIT=900, tick=null, tmKey=null, pausedByTimer=false, chainGuard=0;
 var cyclesLeft=1, seqOn=false, seqPos=0, seqCycles=1, seqLeft=1, single=false, singleSrc='';
 
 function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
@@ -278,24 +281,54 @@ function setBar(){
   document.getElementById('tbTime').textContent= v>0 ? '⏱ '+mmss(v) : 'خلص الوقت';
 }
 
+function stopTick(){ if(tick){ clearInterval(tick); tick=null } }
+function chainOn(){ chainGuard=Date.now()+5000 }
 function tickStart(){
   if(tick) return;
+  if(left<=0) return;
+  if(!playing) return;
   tick=setInterval(function(){
-    if(left<=0){ clearInterval(tick); tick=null; return }
+    if(!playing || left<=0){ stopTick(); return }
     left--;
-    if(left<=0){ left=0; saveLeft(); try{ audio.pause() }catch(e){} playing=false; pausedByTimer=true; syncBtn(); setBar(); updateTimes(); renderParts(); clearInterval(tick); tick=null; toast('خلص الوقت — دوسي على الساعة تكملي من نفس المكان'); return }
+    if(left<=0){
+      left=0; saveLeft();
+      try{ audio.pause() }catch(e){}
+      playing=false; pausedByTimer=true; stopTick();
+      syncBtn(); setBar(); updateTimes(); renderParts();
+      toast('خلص الوقت — دوسي على الساعة تكملي من نفس المكان');
+      return;
+    }
     saveLeft(); setBar(); updateTimes();
   },1000);
 }
 function saveLeft(){ var p=partByKey(tmKey); if(!p) return; localStorage.setItem('tm.'+p.key, String(left)) }
+/* عدّاد واحد بس: أي جزء جديد ياخد العدّاد، وقيمة اللي قبله تتقفل زي ما هي */
+function activeTo(i){
+  var p=parts[i]; if(!p) return null;
+  if(tmKey && tmKey!==p.key) saveLeft();
+  tmKey=p.key;
+  left=leftOf(p);
+  if(left<=0) left=LIMIT;
+  return p;
+}
 function startTimer(i){
   var p=parts[i]; if(!p) return;
-  var resume = pausedByTimer && cur>=0 && parts[cur] && parts[cur].key===p.key;
-  tmKey=p.key; left=LIMIT; localStorage.setItem('tm.'+p.key, String(LIMIT));
-  pausedByTimer=false;
-  renderParts(); setBar(); updateTimes(); tickStart();
-  if(resume){ var pr=audio.play(); if(pr&&pr.catch) pr.catch(function(){ playing=false; syncBtn() }) }
-  toast(resume ? 'كمّلي — ١٥ دقيقة جديدة' : 'التايمر بدأ — ١٥ دقيقة');
+  var isCur=(cur>=0 && parts[cur] && parts[cur].key===p.key);
+  if(tmKey===p.key && tick){
+    stopTick(); try{ audio.pause() }catch(e){}
+    playing=false; syncBtn(); renderParts(); setBar(); updateTimes();
+    toast('وقفت — دوسي على الساعة تكملي من نفس المكان');
+    return;
+  }
+  activeTo(i); pausedByTimer=false;
+  renderParts(); setBar(); updateTimes();
+  if(isCur && audio.src){
+    var pr=audio.play(); if(pr&&pr.catch) pr.catch(function(){ playing=false; syncBtn() });
+    toast('كمّلي — باقي '+mmss(left));
+  } else {
+    startPart(i,true);
+    toast('التايمر بدأ — '+mmss(left));
+  }
 }
 function partRep(p){ var v=localStorage.getItem('rep.'+p.key); var n=v?+v:1; return (isNaN(n)||n<1)?1:n }
 function setPartRep(p,n){ localStorage.setItem('rep.'+p.key, String(n)); if(cur>=0 && parts[cur].key===p.key) cyclesLeft=Math.max(cyclesLeft,1) }
@@ -334,11 +367,11 @@ audio.addEventListener('error',function(){
   if(!fellBack){ fellBack=true; audio.src=fbUrl(vk); audio.playbackRate=speed; var q=audio.play(); if(q&&q.catch)q.catch(function(){}); }
 });
 audio.addEventListener('ended',function(){
-  if(repLeft>1){ repLeft--; playVerse(idx); return }
-  if(idx+1<verses.length){ repLeft=rep; playVerse(idx+1); return }
-  if(cyclesLeft>1){ cyclesLeft--; repLeft=rep; playVerse(0); return }
-  if(seqOn && seqNext()) return;
-  playing=false; seqOn=false; syncBtn();
+  if(repLeft>1){ repLeft--; chainOn(); playVerse(idx); return }
+  if(idx+1<verses.length){ repLeft=rep; chainOn(); playVerse(idx+1); return }
+  if(cyclesLeft>1){ cyclesLeft--; repLeft=rep; chainOn(); playVerse(0); return }
+  if(seqOn && seqNext()){ chainOn(); return }
+  playing=false; seqOn=false; syncBtn(); stopTick(); updateTimes();
 });
 function seqNext(){
   var i=cur+1;
@@ -359,14 +392,25 @@ audio.addEventListener('timeupdate',function(){
   var nx=verses[idx+1];
   if(nx && audio.currentTime >= (nx.t-0.25)){ idx++; }
 });
-audio.addEventListener('playing',function(){ playing=true; syncBtn() });
-audio.addEventListener('pause',function(){ playing=false; syncBtn() });
+audio.addEventListener('playing',function(){ playing=true; syncBtn(); if(tmKey && left>0) tickStart(); updateTimes() });
+audio.addEventListener('pause',function(){
+  playing=false; syncBtn();
+  if(Date.now()<chainGuard) return;   /* تقليب الآيات مش وقفة */
+  stopTick(); updateTimes();
+});
+audio.addEventListener('waiting',function(){ stopTick() });
+audio.addEventListener('stalled',function(){ stopTick() });
+window.addEventListener('pagehide',function(){ stopTick() });
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden){ stopTick() }
+  else if(playing && tmKey && left>0){ tickStart() }
+});
 
 function syncBtn(){ document.getElementById('play').textContent = playing?'⏸ إيقاف':'▶ تشغيل' }
 
 function startPart(i,playNow){
   cur=i; var p=parts[i];
-  if(!tmKey || tmKey!==p.key) left=leftOf(p);
+  activeTo(i);
   cyclesLeft = seqOn ? 1 : partRep(p);
   verses=[]; idx=0; repLeft=rep;
   document.querySelectorAll('.part').forEach(function(el,j){ el.classList.toggle('on',j===i) });
@@ -389,6 +433,7 @@ function renderParts(){
   parts.forEach(function(p,i){
     var d=document.createElement('div'); d.className='part'+(i===cur?' on':'');
     var lv=timerVal(p), run=(tmKey===p.key&&tick)?' run':'';
+    if(run) d.classList.add('timing');
     d.innerHTML='<div class="ptop"><span class="pnum">'+ar(i+1)+'</span><span class="pname">'+p.name+'</span></div>'+
       '<div class="phizb">حزب '+ar(p.hizb)+'</div>'+
       '<div class="sub2">'+ar(pagesOf(p.hizb).length)+' صفحة</div>'+
@@ -418,9 +463,11 @@ function repOpts(sel){
 function updateTimes(){
   parts.forEach(function(p,i){
     var el=document.querySelector('.ptime[data-i="'+i+'"]'); if(!el) return;
-    var lv=timerVal(p);
-    el.textContent = lv>0 ? '⏱ '+mmss(lv) : 'خلص الوقت';
-    el.classList.toggle('run', !!(tmKey===p.key && tick));
+    var lv=timerVal(p), run=!!(tmKey===p.key && tick);
+    el.textContent = (run?'⏸ ':'⏱ ') + (lv>0 ? mmss(lv) : 'خلص الوقت');
+    el.classList.toggle('run', run);
+    var card=document.querySelectorAll('#parts .part')[i];
+    if(card) card.classList.toggle('timing', run);
   });
 }
 function openPart(dk,kk){
@@ -561,7 +608,11 @@ document.getElementById('imgClose').onclick=function(){
 
 document.getElementById('play').onclick=function(){
   if(cur<0){ if(parts.length) startPart(0,true); return }
-  if(playing){ audio.pause() } else { pausedByTimer=false; playVerse(idx) }
+  if(playing){ audio.pause() } else {
+    pausedByTimer=false;
+    if(tmKey && left<=0){ left=LIMIT; saveLeft(); toast('دورة جديدة — ١٥ دقيقة') }
+    playVerse(idx)
+  }
 };
 document.getElementById('prev').onclick=function(){ if(cur>=0){ repLeft=rep; playVerse(idx-1) } };
 document.getElementById('next').onclick=function(){ if(cur>=0){ repLeft=rep; playVerse(idx+1) } };
@@ -645,7 +696,7 @@ function showDay(k,push){
   if(H!=null) list.push({key:k+'.hifz',name:'الحفظ الجديد',hizb:H});
   if(Q!=null) list.push({key:k+'.qareeb',name:'حزب القريب',hizb:Q});
   if(B!=null) list.push({key:k+'.baaeed',name:'حزب البعيد',hizb:B});
-  parts=list; cur=-1; verses=[]; audio.pause(); playing=false; syncBtn(); left=900; tmKey=null; if(tick){clearInterval(tick);tick=null}
+  saveLeft(); stopTick(); parts=list; cur=-1; verses=[]; audio.pause(); playing=false; syncBtn(); left=900; tmKey=null
   var t=new Date(), ex='';
   if(k===TODAYK) ex=' · '+ar(t.getDate())+'/'+ar(t.getMonth()+1);
   document.getElementById('dayName').textContent='أوراد '+(DAYAR[k]||'')+ex;
