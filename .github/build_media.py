@@ -65,12 +65,43 @@ def p3(n):
     return str(n).zfill(3)
 
 
-def build_hizb(h):
+def render_page(pg, w, q, out):
+    svg = os.path.join(WORK, 'p%d.svg' % pg)
+    fetch_cached(SVG % pg, svg, 'svg %d' % pg)
+    png = os.path.join(WORK, 'p%d_%d_%d.png' % (pg, w, q))
+    try:
+        sh(['rsvg-convert', '-w', str(w), '-o', png, svg])
+    except Exception:
+        sh(['convert', '-density', '400', '-background', 'white', svg,
+            '-resize', '%dx' % w, png])
+    try:
+        sh(['cwebp', '-q', str(q), '-quiet', png, '-o', out])
+    except Exception:
+        sh(['convert', png, '-quality', str(q), out])
+    os.remove(png)
+    return os.path.getsize(out)
+
+
+def probe():
+    os.makedirs(os.path.join(MEDIA, '_probe'), exist_ok=True)
+    rows = []
+    for pg in (212, 250):
+        for w, q in ((1000, 80), (1000, 75), (850, 80), (850, 75)):
+            out = os.path.join(MEDIA, '_probe', 'p%d_w%d_q%d.webp' % (pg, w, q))
+            n = render_page(pg, w, q, out)
+            print('probe p%d w%d q%d -> %d bytes' % (pg, w, q, n), flush=True)
+            rows.append({'page': pg, 'w': w, 'q': q, 'bytes': n})
+    with open(os.path.join(MEDIA, '_probe.json'), 'w', encoding='utf-8') as f:
+        json.dump({'at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'rows': rows}, f, indent=1)
+    return 0
+
+
+def build_hizb(h, W, Q, FORCE):
     pages = pages_of(h)
     mp3 = os.path.join(MEDIA, 'h%d.mp3' % h)
     meta = os.path.join(MEDIA, 'h%d.json' % h)
     imgs = [os.path.join(MEDIA, 'p%d.webp' % p) for p in pages]
-    if os.path.exists(mp3) and os.path.exists(meta) and all(os.path.exists(i) for i in imgs):
+    if (not FORCE) and os.path.exists(mp3) and os.path.exists(meta) and all(os.path.exists(i) for i in imgs):
         print('hizb %d: already built, skip' % h, flush=True)
         return {'hizb': h, 'status': 'skipped'}
 
@@ -117,27 +148,15 @@ def build_hizb(h):
     # ٤) صور الصفحات
     for pg in pages:
         out = os.path.join(MEDIA, 'p%d.webp' % pg)
-        if os.path.exists(out):
+        if os.path.exists(out) and not FORCE:
             continue
-        svg = os.path.join(WORK, 'p%d.svg' % pg)
-        fetch_cached(SVG % pg, svg, 'svg %d' % pg)
-        png = os.path.join(WORK, 'p%d.png' % pg)
-        try:
-            sh(['rsvg-convert', '-w', '1000', '-o', png, svg])
-        except Exception:
-            sh(['convert', '-density', '400', '-background', 'white', svg,
-                '-resize', '1000x', png])
-        try:
-            sh(['cwebp', '-q', '80', '-quiet', png, '-o', out])
-        except Exception:
-            sh(['convert', png, '-quality', '80', out])
-        os.remove(png)
+        render_page(pg, W, Q, out)
 
     mb = os.path.getsize(mp3) / 1048576.0
     print('hizb %d: ok  %d pages  %d verses  %.2f MB audio  %.0f s' % (
         h, len(pages), len(verses), mb, total), flush=True)
     return {'hizb': h, 'status': 'built', 'pages': pages, 'verses': len(verses),
-            'audio_bytes': os.path.getsize(mp3), 'dur': total,
+            'audio_bytes': os.path.getsize(mp3), 'dur': total, 'W': W, 'Q': Q,
             'img_bytes': sum(os.path.getsize(i) for i in imgs)}
 
 
@@ -150,13 +169,38 @@ def main():
             raw = open('.github/media-request.txt', encoding='utf-8').read()
         except Exception:
             raw = '22'
-    hizbs = [int(x) for x in raw.replace('\n', ',').replace(' ', ',').split(',') if x.strip()]
-    print('hizbs: %s' % hizbs, flush=True)
+    W, Q, FORCE, PROBE = 1000, 80, False, False
+    hizbs = []
+    for tok in raw.replace('\n', ',').replace(' ', ',').split(','):
+        tok = tok.strip()
+        if not tok:
+            continue
+        if '=' in tok:
+            k, v = tok.split('=', 1)
+            k = k.strip().upper()
+            if k == 'W':
+                W = int(v)
+            elif k == 'Q':
+                Q = int(v)
+            elif k in ('FORCE', 'IMG'):
+                FORCE = v.strip() not in ('0', 'false', 'no')
+            elif k == 'PROBE':
+                PROBE = v.strip() not in ('0', 'false', 'no')
+            continue
+        hizbs.append(int(tok))
+    print('hizbs=%s W=%d Q=%d FORCE=%s PROBE=%s' % (hizbs, W, Q, FORCE, PROBE), flush=True)
+    if PROBE:
+        return probe()
+    for junk in (os.path.join(MEDIA, '_probe'), os.path.join(MEDIA, '_probe.json')):
+        if os.path.isdir(junk):
+            import shutil; shutil.rmtree(junk)
+        elif os.path.exists(junk):
+            os.remove(junk)
 
     report = []
     for h in hizbs:
         try:
-            report.append(build_hizb(h))
+            report.append(build_hizb(h, W, Q, FORCE))
         except Exception as e:
             print('hizb %d FAILED: %s' % (h, e), flush=True)
             report.append({'hizb': h, 'status': 'failed', 'error': str(e)[:400]})
