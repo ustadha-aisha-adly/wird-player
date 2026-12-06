@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: deps
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin webp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin webp ffmpeg
       - name: build media
         run: python3 .github/build_media.py
       - name: commit media
