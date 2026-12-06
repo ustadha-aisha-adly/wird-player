@@ -64,6 +64,18 @@ tr.rest td{color:var(--mute);font-weight:800}
 #imgov img{display:block;width:100%;max-width:760px;margin:0 auto 10px;background:#fff;border-radius:8px}
 #imgClose{position:fixed;inset-inline-end:14px;bottom:18px;z-index:70;background:var(--pur);color:#fff;border-radius:50%;width:58px;height:58px;font-size:22px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
 .hint{color:var(--mute);font-size:15px;text-align:center;margin:18px 0}
+.off{color:var(--teal2);font-size:13px;font-weight:900;margin-top:2px}
+#dl{position:fixed;inset:0;z-index:90;background:rgba(42,34,51,.55);display:none;align-items:center;justify-content:center;padding:20px}
+#dl.open{display:flex}
+.dlbox{background:#fff;border-radius:24px;padding:22px 18px;max-width:420px;width:100%;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+#dltitle{color:var(--pur);font-size:19px;font-weight:900;margin-bottom:6px}
+#dlsub{color:var(--mute);font-size:16px;font-weight:800;margin:8px 0 14px}
+.dlbar{height:16px;background:var(--pinkbg);border-radius:10px;overflow:hidden;border:2px solid var(--pink)}
+.dlbar i{display:block;height:100%;width:0;background:var(--teal);transition:width .25s}
+.dlbtns{display:flex;gap:10px;margin-top:16px}
+.dlbtns button{flex:1;min-height:50px;font-size:17px;border-radius:16px}
+#dlcancel{background:#fff;border:2px solid var(--pink);color:var(--pur)}
+#dlretry{background:var(--pur);color:#fff}
 </style>
 </head>
 <body>
@@ -97,6 +109,13 @@ tr.rest td{color:var(--mute);font-weight:800}
   <table id="wk"><thead><tr><th>اليوم</th><th>الجديد</th><th>القريب</th><th>البعيد</th></tr></thead><tbody></tbody></table>
 </main>
 
+<div id="dl"><div class="dlbox">
+  <div id="dltitle">تجهيز الورد</div>
+  <div class="dlbar"><i id="dlfill"></i></div>
+  <div id="dlsub">…</div>
+  <div class="dlbtns"><button id="dlretry" hidden>حاول تاني</button><button id="dlcancel">إلغاء</button></div>
+</div></div>
+
 <div id="imgov"></div>
 <button id="imgClose" hidden>✕</button>
 
@@ -113,6 +132,16 @@ function mmss(s){s=Math.max(0,Math.floor(s));return ar(Math.floor(s/60))+':'+ar(
 function pagesOf(h){var a=RUBP[4*(h-1)],b=RUBP[4*h]-1,o=[];for(var p=a;p<=b;p++)o.push(p);return o}
 
 function p2(n){n=String(n);while(n.length<2)n='0'+n;return n}
+function imgUrl(pg){ return 'https://cdn.quran.ws/svg/pages/v1.1.1/hafs-kfqc/'+p3(pg)+'.svg' }
+var MCACHE='wardy-media-v1', dlAbort=false, dlPart=null;
+function mcache(){ return caches.open(MCACHE) }
+function cachedUrl(u){
+  if(!window.caches) return Promise.resolve(u);
+  return mcache().then(function(c){ return c.match(u) }).then(function(r){
+    if(!r) return u;
+    return r.blob().then(function(b){ return URL.createObjectURL(b) });
+  }).catch(function(){ return u });
+}
 function iaUrl(k,juz){var s=k.split(':'),S=+s[0],A=+s[1];return IA+'/'+p2(juz)+'.zip/'+p3(S)+p3(A)+'.mp3'}
 function fbUrl(k){var s=k.split(':'),S=+s[0],A=+s[1];return 'https://everyayah.com/data/'+REC+'/'+p3(S)+p3(A)+'.mp3'}
 
@@ -146,10 +175,14 @@ function playVerse(i){
   idx=Math.max(0,Math.min(i,verses.length-1));
   var vv=verses[idx], vk=(vv&&vv.k)?vv.k:vv;
   fellBack=false;
-  audio.src=iaUrl(vk,(vv&&vv.j)?vv.j:1);
-  audio.playbackRate=speed;
-  var pr=audio.play();
-  if(pr&&pr.catch) pr.catch(function(){ playing=false; syncBtn() });
+  var remote=iaUrl(vk,(vv&&vv.j)?vv.j:1);
+  cachedUrl(remote).then(function(src){
+    if(audio.dataset.blob){ try{ URL.revokeObjectURL(audio.dataset.blob) }catch(e){} }
+    audio.dataset.blob = (src===remote) ? '' : src;
+    audio.src=src; audio.playbackRate=speed;
+    var pr=audio.play();
+    if(pr&&pr.catch) pr.catch(function(){ playing=false; syncBtn() });
+  });
 }
 var fellBack=false;
 audio.addEventListener('error',function(){
@@ -186,8 +219,11 @@ function renderParts(){
       '<span class="ptime">⏱ '+(i===cur?mmss(elapsed):mmss(el))+'</span>'+
       '<span class="sub" style="margin:0;font-size:13px">'+ar(pagesOf(p.hizb).length)+' صفحة</span></div>'+
       '<div class="pacts"><button class="aud">▶ صوت</button><button class="img">🖼 صورة</button></div>';
-    d.querySelector('.aud').onclick=function(){ startPart(i,true); window.scrollTo({top:0,behavior:'smooth'}) };
-    d.querySelector('.img').onclick=function(){ openImages(p) };
+    if(localStorage.getItem('off.'+p.hizb)==='1'){
+      var b=document.createElement('div'); b.className='off'; b.textContent='✓ متاح أوفلاين'; d.appendChild(b);
+    }
+    d.querySelector('.aud').onclick=function(){ ensurePart(p).then(function(){ startPart(i,true); window.scrollTo({top:0,behavior:'smooth'}) }).catch(function(){}) };
+    d.querySelector('.img').onclick=function(){ ensurePart(p).then(function(){ openImages(p) }).catch(function(){}) };
     box.appendChild(d);
   });
 }
@@ -195,12 +231,74 @@ function renderParts(){
 function openImages(p){
   var ov=document.getElementById('imgov'); ov.innerHTML='';
   pagesOf(p.hizb).forEach(function(pg){
-    var im=document.createElement('img'); im.loading='lazy';
-    im.src='https://cdn.quran.ws/svg/pages/v1.1.1/hafs-kfqc/'+p3(pg)+'.svg';
+    var im=document.createElement('img'); im.loading='lazy'; im.alt='صفحة '+ar(pg);
+    im.src=imgUrl(pg);
+    cachedUrl(imgUrl(pg)).then(function(u){ if(u!==imgUrl(pg)) im.src=u });
     ov.appendChild(im);
   });
   ov.classList.add('open'); document.getElementById('imgClose').hidden=false;
 }
+
+function dlUI(show,title,sub,pct){
+  var d=document.getElementById('dl');
+  if(show){ d.classList.add('open') } else { d.classList.remove('open') }
+  if(title!=null) document.getElementById('dltitle').textContent=title;
+  if(sub!=null) document.getElementById('dlsub').textContent=sub;
+  if(pct!=null) document.getElementById('dlfill').style.width=Math.max(0,Math.min(100,pct))+'%';
+}
+function dlReset(){ dlAbort=false; document.getElementById('dlretry').hidden=true; document.getElementById('dlcancel').textContent='إلغاء' }
+
+function ensurePart(p,label){
+  return new Promise(function(res,rej){
+    if(localStorage.getItem('off.'+p.hizb)==='1'){ res(); return }
+    dlPart=p; dlReset();
+    dlUI(true,'تجهيز '+(label||'الورد'),'بننزّل الصوت والصفحات على جهازك…',0);
+    (function(){
+      (async function(){
+        try{
+          var vs=await loadVerses(p.hizb);
+          if(!vs || !vs.length) throw new Error('verses');
+          var c=await mcache(), urls=[];
+          vs.forEach(function(v){ urls.push(iaUrl(v.k,v.j||1)) });
+          pagesOf(p.hizb).forEach(function(pg){ urls.push(imgUrl(pg)) });
+          var total=urls.length, done=0;
+          for(var i=0;i<urls.length;i++){
+            if(dlAbort) throw new Error('cancel');
+            var have=await c.match(urls[i]);
+            if(!have){
+              var ok=false;
+              for(var a=0;a<3 && !ok;a++){
+                if(dlAbort) throw new Error('cancel');
+                try{
+                  var r=await fetch(urls[i],{mode:'cors'});
+                  if(!r.ok) throw new Error('s'+r.status);
+                  await c.put(urls[i], r); ok=true;
+                }catch(e){ await new Promise(function(z){setTimeout(z,600*(a+1))}) }
+              }
+              if(!ok) throw new Error('net');
+            }
+            done++;
+            dlUI(true,null,'اتنزّل '+ar(done)+' من '+ar(total),Math.round(done*100/total));
+          }
+          localStorage.setItem('off.'+p.hizb,'1');
+          dlUI(false); renderParts(); res();
+        }catch(e){
+          var msg = (e&&e.message==='cancel') ? 'اتلغى التنزيل. اللي اتنزّل اتخزن.' :
+                    (e&&e.message==='verses') ? 'مش قادر أجيب آيات الحزب — محتاج نت أول مرة.' :
+                    'النت ضعيف والتنزيل وقف. اللي اتنزّل اتخزن، ودوس «حاول تاني» تكمل.';
+          dlUI(true,'التنزيل ما كملش',msg,null);
+          document.getElementById('dlretry').hidden=false;
+          rej(e);
+        }
+      })();
+    })();
+  });
+}
+document.getElementById('dlcancel').onclick=function(){
+  if(document.getElementById('dlretry').hidden){ dlAbort=true; }
+  dlUI(false);
+};
+document.getElementById('dlretry').onclick=function(){ if(dlPart){ var q=dlPart; ensurePart(q).then(function(){}) } };
 document.getElementById('imgClose').onclick=function(){ document.getElementById('imgov').classList.remove('open'); this.hidden=true };
 
 document.getElementById('play').onclick=function(){
