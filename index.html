@@ -66,6 +66,13 @@ tr.rest td{color:var(--mute);font-weight:800}
 #imgClose{position:fixed;inset-inline-end:14px;bottom:18px;z-index:70;background:var(--pur);color:#fff;border-radius:50%;width:58px;height:58px;font-size:22px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
 .hint{color:var(--mute);font-size:15px;text-align:center;margin:18px 0}
 .off{color:var(--teal2);font-size:13px;font-weight:900;margin-top:2px}
+.dact{display:flex;gap:4px;justify-content:center;margin-top:4px}
+.dact button{width:30px;height:30px;border-radius:10px;font-size:14px;line-height:1;background:#fff;border:2px solid var(--pink);color:var(--pur);padding:0}
+.dact button.ready{background:var(--teal);border-color:var(--teal);color:#fff}
+.dact button.gone{opacity:.35}
+#toast{position:fixed;inset-inline:0;bottom:18px;z-index:95;display:flex;justify-content:center;pointer-events:none}
+#toast div{background:var(--pur);color:#fff;font-weight:900;font-size:15px;padding:12px 18px;border-radius:16px;box-shadow:0 8px 20px rgba(0,0,0,.25);max-width:92vw;text-align:center;opacity:0;transition:opacity .25s}
+#toast div.on{opacity:1}
 #dl{position:fixed;inset:0;z-index:90;background:rgba(42,34,51,.55);display:none;align-items:center;justify-content:center;padding:20px}
 #dl.open{display:flex}
 .dlbox{background:#fff;border-radius:24px;padding:22px 18px;max-width:420px;width:100%;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.25)}
@@ -108,6 +115,7 @@ tr.rest td{color:var(--mute);font-weight:800}
   <h1 class="day" style="margin-top:28px">الجدول الأسبوعي</h1>
   <p class="sub">دوس على أي يوم يفتح لك ورده</p>
   <table id="wk"><thead><tr><th>اليوم</th><th>الجديد</th><th>القريب</th><th>البعيد</th></tr></thead><tbody></tbody></table>
+  <p class="sub" id="cacheline" style="text-align:center;margin-top:10px"></p>
 </main>
 
 <div id="dl"><div class="dlbox">
@@ -117,6 +125,7 @@ tr.rest td{color:var(--mute);font-weight:800}
   <div class="dlbtns"><button id="dlretry" hidden>حاول تاني</button><button id="dlcancel">إلغاء</button></div>
 </div></div>
 
+<div id="toast"><div id="toastmsg"></div></div>
 <div id="imgov"></div>
 <button id="imgClose" hidden>✕</button>
 
@@ -297,6 +306,7 @@ function ensurePart(p,label){
           var c=await mcache(), urls=[];
           vs.forEach(function(v){ urls.push(iaUrl(v.k,v.j||1)) });
           pagesOf(p.hizb).forEach(function(pg){ urls.push(imgUrl(pg)) });
+          localStorage.setItem('urls.'+p.hizb, JSON.stringify(urls));
           var total=urls.length, done=0;
           for(var i=0;i<urls.length;i++){
             if(dlAbort) throw new Error('cancel');
@@ -404,14 +414,49 @@ fetch('plan.json?cb='+Date.now()).then(function(r){return r.json()}).then(functi
   var k=map[t.getDay()], d=j.days[k]||{};
   TODAYK=k; try{ history.replaceState({day:k},'','#'+k) }catch(e){}
   showDay(k,false);
-  var tb=document.querySelector('#wk tbody'); tb.innerHTML='';
+  renderWeek(); updateCacheLine();
+}).catch(function(){
+  document.getElementById('daySub').textContent='تعذّر تحميل خطة الأسبوع (plan.json)';
+});
+
+function dayHizbs(dk){
+  var dd=(plan&&plan.days[dk])||{};
+  return [hv(dd.hifz),hv(dd.qareeb),hv(dd.baaeed)];
+}
+function dayCached(dk){
+  var hz=dayHizbs(dk).filter(function(h){return h!=null});
+  if(!hz.length) return false;
+  return hz.every(function(h){ return localStorage.getItem('off.'+h)==='1' });
+}
+async function updateCacheLine(){
+  var el=document.getElementById('cacheline'); if(!el) return;
+  if(!window.caches){ el.textContent=''; return }
+  try{
+    var c=await mcache(), ks=await c.keys(), tot=0;
+    for(var i=0;i<ks.length;i++){ var r=await c.match(ks[i]); if(r){ try{ tot+=(await r.blob()).size }catch(e){} } }
+    el.textContent = tot ? ('المخزّن على الجهاز: '+ar((tot/1048576).toFixed(1).replace('.','٫'))+' ميجا') : 'مفيش حاجة متخزّنة على الجهاز';
+  }catch(e){}
+}
+function renderWeek(){
+  var tb=document.querySelector('#wk tbody'); if(!tb||!plan) return; tb.innerHTML='';
   DAYKEYS.forEach(function(dk){
-    var dd=j.days[dk]||{}, tr=document.createElement('tr');
+    var dd=plan.days[dk]||{}, tr=document.createElement('tr');
     var h=hv(dd.hifz), q=hv(dd.qareeb), b=hv(dd.baaeed);
     if(h==null && q==null && b==null){ tr.className='rest';
       tr.innerHTML='<td>'+DAYAR[dk]+'</td><td colspan="3">'+(dd.special||'—')+'</td>';
     } else {
-      tr.innerHTML='<td>'+DAYAR[dk]+'</td>';
+      var dt=document.createElement('td');
+      dt.innerHTML='<div>'+DAYAR[dk]+'</div>';
+      var acts=document.createElement('div'); acts.className='dact';
+      var ready=dayCached(dk);
+      var bd=document.createElement('button'); bd.textContent= ready?'✓':'⬇'; bd.title='تنزيل ورد اليوم أوفلاين';
+      if(ready) bd.className='ready';
+      bd.onclick=function(ev){ ev.stopPropagation(); ensureDay(dk) };
+      var bx=document.createElement('button'); bx.textContent='🗑'; bx.title='حذف اللي اتنزّل لليوم ده';
+      if(!ready) bx.className='gone';
+      bx.onclick=function(ev){ ev.stopPropagation(); deleteDay(dk) };
+      acts.appendChild(bd); acts.appendChild(bx); dt.appendChild(acts);
+      tr.appendChild(dt);
       var vals={hifz:h,qareeb:q,baaeed:b};
       ['hifz','qareeb','baaeed'].forEach(function(kk){
         var v=vals[kk], td=document.createElement('td');
@@ -424,9 +469,54 @@ fetch('plan.json?cb='+Date.now()).then(function(r){return r.json()}).then(functi
     tr.onclick=function(){ showDay(dk); var y=document.getElementById('parts').getBoundingClientRect().top+window.pageYOffset-110; window.scrollTo({top:y,behavior:'smooth'}) };
     tb.appendChild(tr);
   });
-}).catch(function(){
-  document.getElementById('daySub').textContent='تعذّر تحميل خطة الأسبوع (plan.json)';
-});
+}
+
+function toast(msg){
+  var t=document.getElementById('toastmsg'); t.textContent=msg; t.classList.add('on');
+  clearTimeout(window.__tt); window.__tt=setTimeout(function(){ t.classList.remove('on') },3200);
+}
+function partsOfDay(dk){
+  var dd=(plan&&plan.days[dk])||{}, out=[];
+  [['hifz','الحفظ الجديد'],['qareeb','حزب القريب'],['baaeed','حزب البعيد']].forEach(function(x){
+    var v=hv(dd[x[0]]); if(v!=null) out.push({key:dk+'.'+x[0],name:x[1],hizb:v});
+  });
+  return out;
+}
+function ensureDay(dk){
+  var ps=partsOfDay(dk);
+  if(!ps.length){ toast('مفيش ورد في اليوم ده'); return }
+  dlPart=null;
+  var i=0;
+  (function step(){
+    if(i>=ps.length){ renderWeek(); updateCacheLine(); toast('ورد '+(DAYAR[dk]||'')+' بقى متاح أوفلاين'); return }
+    var p=ps[i];
+    ensurePart(p,'يوم '+(DAYAR[dk]||'')+' · '+p.name+' ('+ar(i+1)+'/'+ar(ps.length)+')').then(function(){ i++; step() }).catch(function(){ renderWeek() });
+  })();
+}
+async function deleteDay(dk){
+  var hz=dayHizbs(dk).filter(function(h){return h!=null});
+  if(!hz.length) return;
+  if(!confirm('أمسح اللي اتنزّل ليوم '+(DAYAR[dk]||'')+' من الجهاز؟ هينفع تنزّله تاني في أي وقت.')) return;
+  var others={};
+  DAYKEYS.forEach(function(k){ if(k===dk) return; dayHizbs(k).forEach(function(h){ if(h!=null) others[h]=1 }) });
+  var c=await mcache(), freed=0, removed=0, kept=[];
+  for(var i=0;i<hz.length;i++){
+    var h=hz[i];
+    if(others[h]){ kept.push(h); continue }
+    var raw=localStorage.getItem('urls.'+h); if(!raw) continue;
+    var urls=[]; try{ urls=JSON.parse(raw) }catch(e){ urls=[] }
+    for(var j=0;j<urls.length;j++){
+      var r=await c.match(urls[j]);
+      if(r){ try{ var b=await r.blob(); freed+=b.size }catch(e){} await c.delete(urls[j]); removed++ }
+    }
+    localStorage.removeItem('off.'+h); localStorage.removeItem('urls.'+h);
+  }
+  renderWeek(); renderParts(); updateCacheLine();
+  var mb=ar((freed/1048576).toFixed(1).replace('.','٫'));
+  var msg = removed ? ('اتمسح '+ar(removed)+' ملف · اتفكّ '+mb+' ميجا') : 'مفيش حاجة متخزّنة لليوم ده';
+  if(kept.length) msg += ' · حزب '+kept.map(ar).join(' و ')+' مشترك مع يوم تاني فاتساب';
+  toast(msg);
+}
 
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
 </script>
