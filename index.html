@@ -478,6 +478,9 @@ function dayHizbs(dk){
   var dd=(plan&&plan.days[dk])||{};
   return [hv(dd.hifz),hv(dd.qareeb),hv(dd.baaeed)];
 }
+function dayHasAny(dk){
+  return dayHizbs(dk).some(function(h){ return h!=null && (localStorage.getItem('off.'+h)==='1' || !!localStorage.getItem('urls.'+h)) });
+}
 function dayCached(dk){
   var hz=dayHizbs(dk).filter(function(h){return h!=null});
   if(!hz.length) return false;
@@ -508,7 +511,7 @@ function renderWeek(){
       if(ready) bd.className='ready';
       bd.onclick=function(ev){ ev.stopPropagation(); ensureDay(dk) };
       var bx=document.createElement('button'); bx.textContent='🗑'; bx.title='حذف اللي اتنزّل لليوم ده';
-      if(!ready) bx.className='gone';
+      if(!dayHasAny(dk)) bx.className='gone';
       bx.onclick=function(ev){ ev.stopPropagation(); deleteDay(dk) };
       acts.appendChild(bd); acts.appendChild(bx); dt.appendChild(acts);
       tr.appendChild(dt);
