@@ -124,7 +124,7 @@ var RUBP=[1,5,7,9,11,14,17,19,22,24,27,29,32,34,37,39,42,44,46,49,51,54,56,59,62
 var REC='Husary_128kbps', RECNAME='الشيخ محمود خليل الحصري — قصر المنفصل (نسخة الإذاعة)';
 var IA='https://archive.org/download/64kb---ayat--alhosary--moratal--by----qasr--almonfasel----radio--recording----';
 var audio=new Audio(); audio.preload='auto';
-var plan=null, parts=[], cur=-1, idx=0, repLeft=1, speed=1, rep=1, verses=[], playing=false, elapsed=0, tick=null;
+var plan=null, parts=[], cur=-1, idx=0, repLeft=1, speed=1, rep=1, verses=[], playing=false, left=900, LIMIT=900, tick=null;
 
 function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
 function p3(n){n=String(n);while(n.length<3)n='0'+n;return n}
@@ -161,14 +161,23 @@ function loadVerses(h){
 }
 
 function setBar(){
-  if(cur<0){document.getElementById('tbTitle').textContent='وردي';document.getElementById('tbTime').textContent='٠:٠٠';return}
+  if(cur<0){document.getElementById('tbTitle').textContent='وردي';document.getElementById('tbTime').textContent='⏱ '+mmss(LIMIT);return}
   var p=parts[cur];
   document.getElementById('tbTitle').textContent=p.name+' · حزب '+ar(p.hizb);
-  document.getElementById('tbTime').textContent='⏱ '+mmss(elapsed);
+  document.getElementById('tbTime').textContent= left>0 ? '⏱ '+mmss(left) : 'خلص الوقت';
 }
 
-function tickStart(){ if(tick) return; tick=setInterval(function(){ if(playing){elapsed++; setBar(); saveElapsed()} },1000) }
-function saveElapsed(){ if(cur<0)return; localStorage.setItem('el.'+parts[cur].key, String(elapsed)) }
+function tickStart(){
+  if(tick) return;
+  tick=setInterval(function(){
+    if(!playing) return;
+    left--;
+    if(left<=0){ left=0; saveLeft(); audio.pause(); playing=false; syncBtn(); setBar(); updateTimes(); renderParts(); clearInterval(tick); tick=null; return }
+    saveLeft(); setBar(); updateTimes();
+  },1000);
+}
+function saveLeft(){ if(cur<0)return; localStorage.setItem('tm.'+parts[cur].key, String(left)) }
+function leftOf(p){ var v=localStorage.getItem('tm.'+p.key); if(v===null) return LIMIT; var n=+v; return (isNaN(n)||n<0)?LIMIT:n }
 
 function playVerse(i){
   if(!verses.length) return;
@@ -202,7 +211,7 @@ function syncBtn(){ document.getElementById('play').textContent = playing?'⏸ �
 
 function startPart(i,playNow){
   cur=i; var p=parts[i];
-  elapsed=+(localStorage.getItem('el.'+p.key)||0);
+  left=leftOf(p);
   verses=[]; idx=0; repLeft=rep;
   document.querySelectorAll('.part').forEach(function(el,j){ el.classList.toggle('on',j===i) });
   setBar(); renderParts();
@@ -214,18 +223,35 @@ function renderParts(){
   var box=document.getElementById('parts'); box.innerHTML='';
   parts.forEach(function(p,i){
     var d=document.createElement('div'); d.className='part'+(i===cur?' on':'');
-    var el=+(localStorage.getItem('el.'+p.key)||0);
+    var lv=leftOf(p);
     d.innerHTML='<div class="ptop"><span class="pname">'+p.name+'</span><span class="phizb">حزب '+ar(p.hizb)+'</span>'+
-      '<span class="ptime">⏱ '+(i===cur?mmss(elapsed):mmss(el))+'</span>'+
+      '<span class="ptime" data-i="'+i+'">'+(lv>0?'⏱ '+mmss(lv):'خلص الوقت')+'</span>'+
       '<span class="sub" style="margin:0;font-size:13px">'+ar(pagesOf(p.hizb).length)+' صفحة</span></div>'+
-      '<div class="pacts"><button class="aud">▶ صوت</button><button class="img">🖼 صورة</button></div>';
+      '<div class="pacts"><button class="aud">▶ صوت</button><button class="img">🖼 صورة</button>'+
+      (lv<=0?'<button class="again" style="background:var(--yel);color:#4a3200">↻ ١٥ دقيقة</button>':'')+'</div>';
     if(localStorage.getItem('off.'+p.hizb)==='1'){
       var b=document.createElement('div'); b.className='off'; b.textContent='✓ متاح أوفلاين'; d.appendChild(b);
     }
     d.querySelector('.aud').onclick=function(){ ensurePart(p).then(function(){ startPart(i,true); window.scrollTo({top:0,behavior:'smooth'}) }).catch(function(){}) };
+    var ag=d.querySelector('.again'); if(ag) ag.onclick=function(){ restartPart(i) };
     d.querySelector('.img').onclick=function(){ ensurePart(p).then(function(){ openImages(p) }).catch(function(){}) };
     box.appendChild(d);
   });
+}
+
+function updateTimes(){
+  parts.forEach(function(p,i){
+    var el=document.querySelector('.ptime[data-i="'+i+'"]'); if(!el) return;
+    var lv=(i===cur)?left:leftOf(p);
+    el.textContent = lv>0 ? '⏱ '+mmss(lv) : 'خلص الوقت';
+  });
+}
+function restartPart(i){
+  var p=parts[i];
+  localStorage.setItem('tm.'+p.key, String(LIMIT));
+  if(cur===i){ left=LIMIT; }
+  renderParts(); setBar();
+  ensurePart(p).then(function(){ startPart(i,true) }).catch(function(){});
 }
 
 function openImages(p){
@@ -303,6 +329,7 @@ document.getElementById('imgClose').onclick=function(){ document.getElementById(
 
 document.getElementById('play').onclick=function(){
   if(cur<0){ if(parts.length) startPart(0,true); return }
+  if(left<=0){ restartPart(cur); return }
   if(playing){ audio.pause() } else { playVerse(idx) }
 };
 document.getElementById('prev').onclick=function(){ if(cur>=0){ repLeft=rep; playVerse(idx-1) } };
@@ -348,7 +375,7 @@ function showDay(k,push){
   if(H!=null) list.push({key:k+'.hifz',name:'الحفظ الجديد',hizb:H});
   if(Q!=null) list.push({key:k+'.qareeb',name:'حزب القريب',hizb:Q});
   if(B!=null) list.push({key:k+'.baaeed',name:'حزب البعيد',hizb:B});
-  parts=list; cur=-1; verses=[]; audio.pause(); playing=false; syncBtn(); elapsed=0;
+  parts=list; cur=-1; verses=[]; audio.pause(); playing=false; syncBtn(); left=900;
   var t=new Date(), ex='';
   if(k===TODAYK) ex=' · '+ar(t.getDate())+'/'+ar(t.getMonth()+1);
   document.getElementById('dayName').textContent='أوراد '+(DAYAR[k]||'')+ex;
