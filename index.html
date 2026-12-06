@@ -15,7 +15,7 @@ if(!A.getItem('hizbLang'))A.setItem('hizbLang','ar');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6c93a">
-<meta name="build" content="b19">
+<meta name="build" content="b20">
 <link rel="manifest" href="manifest.webmanifest">
 <title>وردي</title>
 <style>
@@ -64,11 +64,14 @@ h1.day{font-size:21px;margin:8px 0 4px;color:var(--pur);font-weight:900}
 @keyframes tpulse{0%,100%{box-shadow:0 0 0 0 rgba(90,43,140,.45)}50%{box-shadow:0 0 0 7px rgba(90,43,140,0)}}
 .part.timing{border-color:var(--teal);box-shadow:0 0 0 3px rgba(45,179,154,.35),0 6px 16px rgba(45,179,154,.22)}
 .part.timing .pnum{background:var(--pur)}
-.ptime{font-size:12px;font-weight:900;color:var(--pur);font-variant-numeric:tabular-nums;background:#fff;border:2px solid var(--pink);border-radius:10px;padding:0;font-family:inherit;cursor:pointer;min-height:36px;white-space:nowrap}
-.pacts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;width:100%}
-.pacts .img{background:#e6f7f3;color:var(--teal2);border:2px solid #bfe9e0;border-radius:10px;min-height:36px;font-size:18px;padding:0}
-.pacts .aud{background:var(--teal);color:#fff;border:2px solid var(--teal);border-radius:10px;min-height:36px;font-size:18px;padding:0}
-.pacts button{padding:0;font-weight:900;min-width:0;font-size:13px;min-height:36px}
+.ptime{font-size:12.5px;font-weight:900;color:var(--pur);font-variant-numeric:tabular-nums;background:#fff;border:2px solid var(--pink);border-radius:10px;padding:0 3px;font-family:inherit;cursor:pointer;min-height:38px;white-space:nowrap;flex:1.5 1 0}
+.ptime .tval{letter-spacing:0}
+.ptime.done{color:var(--mute);border-color:#e7dbe3}
+.pacts{display:flex;flex-wrap:wrap;gap:5px;width:100%;align-items:stretch}
+.pacts>button{flex:1 1 0}
+.pacts .img{background:#e6f7f3;color:var(--teal2);border:2px solid #bfe9e0;border-radius:10px;min-height:38px;font-size:16px;padding:0;flex:1 1 0}
+.pacts .aud{background:var(--teal);color:#fff;border:2px solid var(--teal);border-radius:10px;min-height:38px;font-size:16px;padding:0;flex:1 1 0}
+.pacts button{padding:0 2px;font-weight:900;min-width:0;font-size:13px;min-height:38px;overflow:hidden}
 .pspd,.prpt{background:#fff;border:2px solid var(--pink);color:var(--pur);border-radius:10px;min-height:36px;font-size:13px;font-weight:900;font-variant-numeric:tabular-nums}
 .rrow{display:flex;align-items:center;justify-content:center;gap:5px;font-size:13px;font-weight:900;color:var(--mute);margin-top:2px}
 .rrow select{font-family:inherit;font-size:14px;font-weight:900;color:var(--pur);border:2px solid var(--pink);border-radius:10px;padding:2px 4px;min-height:34px;background:#fff}
@@ -136,11 +139,15 @@ body.hasupd{padding-bottom:96px}
   .part{padding:8px 5px;gap:5px;border-radius:14px}
   .ptop{gap:3px}
   .pnum{width:18px;height:18px;flex:0 0 18px;font-size:11px}
-  .pacts{gap:2px}
-  .pacts button{min-height:36px;font-size:12px}
-  .pacts .img,.pacts .aud{font-size:13px;border-radius:9px}
+  .pacts{gap:4px}
+  .pacts button{min-height:36px;font-size:12px;border-radius:9px}
+  .pacts .img{flex:1 1 24%;font-size:15px}
+  .pacts .aud{flex:1 1 24%;font-size:15px}
+  .pacts .ptime{flex:1 1 40%;font-size:11.5px}
+  .pacts .pspd,.pacts .prpt{flex:1 1 46%;font-size:11.5px}
   .pspd,.prpt{font-size:10.5px;border-radius:9px}
-  .ptime{font-size:10.5px;min-height:36px;border-radius:9px;letter-spacing:-.4px}
+  .ptime{font-size:11.5px;min-height:36px;border-radius:9px}
+  .ptime .tico{display:none}
   .pname{font-size:10.5px;line-height:1.15}
   .phizb{font-size:11px;padding:2px 4px;border-radius:9px}
   .off{font-size:9px}
@@ -469,7 +476,7 @@ function renderParts(){
       '<div class="pacts">'+
       '<button class="img" title="صفحات الحزب">📖</button>'+
       '<button class="aud" title="تشغيل">'+((cur===i&&playing)?'⏸':'▶')+'</button>'+
-      '<button class="ptime'+run+'" data-i="'+i+'" title="ابدأ ١٥ دقيقة">'+'⏱ '+mmss(lv)+'</button>'+
+      '<button class="ptime'+run+'" data-i="'+i+'" title="ابدأ ١٥ دقيقة"><span class="tico">⏱ </span><span class="tval">'+(lv>0?mmss(lv):'٠٠:٠٠')+'</span></button>'+
       '<button class="pspd" data-i="'+i+'" title="السرعة">'+spdLabel()+'</button>'+
       '<button class="prpt" data-i="'+i+'" title="التكرار">×'+ar(partRep(p))+'</button>'+
       '</div>';
@@ -519,7 +526,8 @@ function updateTimes(){
   parts.forEach(function(p,i){
     var el=document.querySelector('.ptime[data-i="'+i+'"]'); if(!el) return;
     var lv=timerVal(p), run=!!(tmKey===p.key && tick);
-    el.textContent = '⏱ ' + (lv>0 ? mmss(lv) : 'خلص الوقت');
+    var tv=el.querySelector('.tval'); if(tv) tv.textContent = (lv>0 ? mmss(lv) : '٠٠:٠٠');
+    el.classList.toggle('done', lv<=0);
     el.classList.toggle('run', run);
     var card=document.querySelectorAll('#parts .part')[i];
     if(card) card.classList.toggle('timing', run);
