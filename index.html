@@ -15,7 +15,7 @@ if(!A.getItem('hizbLang'))A.setItem('hizbLang','ar');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6c93a">
-<meta name="build" content="b8">
+<meta name="build" content="b9">
 <link rel="manifest" href="manifest.webmanifest">
 <title>وردي</title>
 <style>
@@ -172,7 +172,7 @@ var RUBP=[1,5,7,9,11,14,17,19,22,24,27,29,32,34,37,39,42,44,46,49,51,54,56,59,62
 var REC='Husary_128kbps', RECNAME='الشيخ محمود خليل الحصري — قصر المنفصل (نسخة الإذاعة)';
 var IA='https://archive.org/download/64kb---ayat--alhosary--moratal--by----qasr--almonfasel----radio--recording----';
 var audio=new Audio(); audio.preload='auto';
-var plan=null, parts=[], cur=-1, idx=0, repLeft=1, speed=1, rep=1, verses=[], playing=false, left=900, LIMIT=900, tick=null, tmKey=null;
+var plan=null, parts=[], cur=-1, idx=0, repLeft=1, speed=1, rep=1, verses=[], playing=false, left=900, LIMIT=900, tick=null, tmKey=null, pausedByTimer=false;
 var cyclesLeft=1, seqOn=false, seqPos=0, seqCycles=1, seqLeft=1, single=false, singleSrc='';
 
 function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
@@ -247,15 +247,19 @@ function tickStart(){
   tick=setInterval(function(){
     if(left<=0){ clearInterval(tick); tick=null; return }
     left--;
-    if(left<=0){ left=0; saveLeft(); setBar(); updateTimes(); renderParts(); clearInterval(tick); tick=null; toast('خلص وقت التايمر'); return }
+    if(left<=0){ left=0; saveLeft(); try{ audio.pause() }catch(e){} playing=false; pausedByTimer=true; syncBtn(); setBar(); updateTimes(); renderParts(); clearInterval(tick); tick=null; toast('خلص الوقت — دوسي على الساعة تكملي من نفس المكان'); return }
     saveLeft(); setBar(); updateTimes();
   },1000);
 }
 function saveLeft(){ var p=partByKey(tmKey); if(!p) return; localStorage.setItem('tm.'+p.key, String(left)) }
 function startTimer(i){
   var p=parts[i]; if(!p) return;
+  var resume = pausedByTimer && cur>=0 && parts[cur] && parts[cur].key===p.key;
   tmKey=p.key; left=LIMIT; localStorage.setItem('tm.'+p.key, String(LIMIT));
-  renderParts(); setBar(); updateTimes(); tickStart(); toast('التايمر بدأ — ١٥ دقيقة');
+  pausedByTimer=false;
+  renderParts(); setBar(); updateTimes(); tickStart();
+  if(resume){ var pr=audio.play(); if(pr&&pr.catch) pr.catch(function(){ playing=false; syncBtn() }) }
+  toast(resume ? 'كمّلي — ١٥ دقيقة جديدة' : 'التايمر بدأ — ١٥ دقيقة');
 }
 function partRep(p){ var v=localStorage.getItem('rep.'+p.key); var n=v?+v:1; return (isNaN(n)||n<1)?1:n }
 function setPartRep(p,n){ localStorage.setItem('rep.'+p.key, String(n)); if(cur>=0 && parts[cur].key===p.key) cyclesLeft=Math.max(cyclesLeft,1) }
@@ -518,7 +522,7 @@ document.getElementById('imgClose').onclick=function(){
 
 document.getElementById('play').onclick=function(){
   if(cur<0){ if(parts.length) startPart(0,true); return }
-  if(playing){ audio.pause() } else { playVerse(idx) }
+  if(playing){ audio.pause() } else { pausedByTimer=false; playVerse(idx) }
 };
 document.getElementById('prev').onclick=function(){ if(cur>=0){ repLeft=rep; playVerse(idx-1) } };
 document.getElementById('next').onclick=function(){ if(cur>=0){ repLeft=rep; playVerse(idx+1) } };
