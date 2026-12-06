@@ -334,8 +334,22 @@ function restartPart(i){
   startPart(i,true); bgCache(p);
 }
 
+function cachePages(p){
+  (async function(){
+    try{
+      var c=await mcache(), pgs=pagesOf(p.hizb);
+      for(var i=0;i<pgs.length;i++){
+        var u=imgUrl(pgs[i]);
+        if(await c.match(u)) continue;
+        try{ var r=await fetch(u,{mode:'cors'}); if(r.ok){ await c.put(u,r) } }catch(e){}
+      }
+      updateCacheLine();
+    }catch(e){}
+  })();
+}
 function openImages(p){
   var ov=document.getElementById('imgov'); ov.innerHTML='';
+  cachePages(p);
   pagesOf(p.hizb).forEach(function(pg){
     var im=document.createElement('img'); im.loading='lazy'; im.alt='صفحة '+ar(pg);
     im.src=imgUrl(pg);
@@ -361,7 +375,7 @@ function dlUI(show,title,sub,pct){
 }
 function dlReset(){ dlAbort=false; document.getElementById('dlretry').hidden=true; document.getElementById('dlcancel').textContent='إلغاء' }
 
-function audioOnly(){ return localStorage.getItem('aoonly')==='1' }
+function audioOnly(){ var v=localStorage.getItem('aoonly'); return v===null ? true : v==='1' }
 function chip(p,txt){
   parts.forEach(function(pp,i){ if(pp.hizb!==p.hizb) return;
     var el=document.querySelector('.off[data-h="'+pp.hizb+'"]');
