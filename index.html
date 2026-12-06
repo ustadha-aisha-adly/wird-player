@@ -84,6 +84,9 @@ tr.rest td{color:var(--mute);font-weight:800}
 #toast{position:fixed;inset-inline:0;bottom:18px;z-index:95;display:flex;justify-content:center;pointer-events:none}
 #toast div{background:var(--pur);color:#fff;font-weight:900;font-size:15px;padding:12px 18px;border-radius:16px;box-shadow:0 8px 20px rgba(0,0,0,.25);max-width:92vw;text-align:center;opacity:0;transition:opacity .25s}
 #toast div.on{opacity:1}
+#upd{position:fixed;inset-inline:0;bottom:0;z-index:98;display:none;justify-content:center;padding:10px}
+#upd.on{display:flex}
+#upd button{background:var(--teal);color:#fff;font-size:16px;font-weight:900;border-radius:16px;padding:14px 22px;box-shadow:0 8px 22px rgba(0,0,0,.25);max-width:94vw}
 #conf{position:fixed;inset:0;z-index:92;background:rgba(42,34,51,.55);display:none;align-items:center;justify-content:center;padding:20px}
 #conf.open{display:flex}
 .cfbox{background:#fff;border-radius:24px;padding:22px 18px;max-width:420px;width:100%;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.25)}
@@ -157,6 +160,7 @@ tr.rest td{color:var(--mute);font-weight:800}
   <div id="cftxt">…</div><div id="cfsub"></div>
   <div class="cfbtns"><button id="cfyes">أمسح</button><button id="cfno">إلغاء</button></div>
 </div></div>
+<div id="upd"><button id="updbtn">فيه تحديث جديد — اضغطي للتحديث</button></div>
 <div id="toast"><div id="toastmsg"></div></div>
 <div id="imgov"></div>
 <button id="imgClose" hidden>✕</button>
@@ -167,7 +171,7 @@ var REC='Husary_128kbps', RECNAME='الشيخ محمود خليل الحصري �
 var IA='https://archive.org/download/64kb---ayat--alhosary--moratal--by----qasr--almonfasel----radio--recording----';
 var audio=new Audio(); audio.preload='auto';
 var plan=null, parts=[], cur=-1, idx=0, repLeft=1, speed=1, rep=1, verses=[], playing=false, left=900, LIMIT=900, tick=null;
-var cyclesLeft=1, seqOn=false, seqPos=0, seqCycles=1, seqLeft=1;
+var cyclesLeft=1, seqOn=false, seqPos=0, seqCycles=1, seqLeft=1, single=false, singleSrc='';
 
 function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
 function p3(n){n=String(n);while(n.length<3)n='0'+n;return n}
@@ -175,7 +179,31 @@ function mmss(s){s=Math.max(0,Math.floor(s));return ar(Math.floor(s/60))+':'+ar(
 function pagesOf(h){var a=RUBP[4*(h-1)],b=RUBP[4*h]-1,o=[];for(var p=a;p<=b;p++)o.push(p);return o}
 
 function p2(n){n=String(n);while(n.length<2)n='0'+n;return n}
+var MEDIA='media/', hmeta={};
 function imgUrl(pg){ return 'https://cdn.quran.ws/svg/pages/v1.1.1/hafs-kfqc/'+p3(pg)+'.svg' }
+function hosted(h){
+  if(hmeta[h]!==undefined) return Promise.resolve(hmeta[h]);
+  var ls=null; try{ ls=localStorage.getItem('hm.'+h) }catch(e){}
+  if(ls){ try{ hmeta[h]=JSON.parse(ls); return Promise.resolve(hmeta[h]) }catch(e){} }
+  return fetch(MEDIA+'h'+h+'.json').then(function(r){ if(!r.ok) throw 0; return r.json() }).then(function(j){
+    hmeta[h]=j; try{ localStorage.setItem('hm.'+h, JSON.stringify(j)) }catch(e){} return j;
+  }).catch(function(){ hmeta[h]=null; return null });
+}
+function pageSrc(pg,h){
+  var m=hmeta[h];
+  if(m && m.pages && m.pages.indexOf(pg)>-1) return MEDIA+'p'+pg+'.webp';
+  return imgUrl(pg);
+}
+function mediaUrls(p){
+  return hosted(p.hizb).then(function(m){
+    if(m){ var u=[MEDIA+(m.file||('h'+p.hizb+'.mp3'))]; (m.pages||[]).forEach(function(pg){ u.push(MEDIA+'p'+pg+'.webp') }); return u }
+    return loadVerses(p.hizb).then(function(vs){
+      var u=[]; vs.forEach(function(v){ u.push(iaUrl(v.k,v.j||1)) });
+      pagesOf(p.hizb).forEach(function(pg){ u.push(imgUrl(pg)) });
+      return u;
+    });
+  });
+}
 var MCACHE='wardy-media-v1', dlAbort=false, dlPart=null;
 function mcache(){ return caches.open(MCACHE) }
 function cachedUrl(u){
@@ -228,6 +256,17 @@ function leftOf(p){ var v=localStorage.getItem('tm.'+p.key); if(v===null) return
 function playVerse(i){
   if(!verses.length) return;
   idx=Math.max(0,Math.min(i,verses.length-1));
+  if(single){
+    var seek=(verses[idx]&&verses[idx].t)||0;
+    var go=function(){ try{ audio.currentTime=seek }catch(e){} var pr=audio.play(); if(pr&&pr.catch) pr.catch(function(){ playing=false; syncBtn() }) };
+    var start=function(src){
+      if(audio.dataset.src!==src){ audio.dataset.src=src; audio.src=src; audio.load() }
+      audio.playbackRate=speed;
+      if(audio.readyState>=1) go(); else audio.addEventListener('loadedmetadata',function once(){ audio.removeEventListener('loadedmetadata',once); go() });
+    };
+    if(audio.dataset.src) start(audio.dataset.src); else cachedUrl(singleSrc).then(start);
+    return;
+  }
   var vv=verses[idx], vk=(vv&&vv.k)?vv.k:vv;
   fellBack=false;
   var remote=iaUrl(vk,(vv&&vv.j)?vv.j:1);
@@ -266,6 +305,11 @@ function playAll(){
   if(j>=parts.length){ toast('كل أجزاء اليوم خلص وقتها — دوس على الساعة تبدأ ١٥ دقيقة'); return }
   startPart(j,true);
 }
+audio.addEventListener('timeupdate',function(){
+  if(!single || cur<0) return;
+  var nx=verses[idx+1];
+  if(nx && audio.currentTime >= (nx.t-0.25)){ idx++; }
+});
 audio.addEventListener('playing',function(){ playing=true; syncBtn(); tickStart() });
 audio.addEventListener('pause',function(){ playing=false; syncBtn() });
 
@@ -279,7 +323,16 @@ function startPart(i,playNow){
   verses=[]; idx=0; repLeft=rep;
   document.querySelectorAll('.part').forEach(function(el,j){ el.classList.toggle('on',j===i) });
   setBar(); renderParts();
-  loadVerses(p.hizb).then(function(v){ verses=v; if(playNow){ playing=true; playVerse(0) } });
+  hosted(p.hizb).then(function(m){
+    if(m && m.verses && m.verses.length){
+      single=true; verses=m.verses; singleSrc=MEDIA+(m.file||('h'+p.hizb+'.mp3'));
+      if(audio.dataset.src && audio.dataset.src!==singleSrc){ audio.dataset.src='' }
+      if(playNow){ playing=true; playVerse(0) } else { audio.pause(); playing=false; syncBtn() }
+      return;
+    }
+    single=false; audio.dataset.src='';
+    return loadVerses(p.hizb).then(function(v){ verses=v; if(playNow){ playing=true; playVerse(0) } });
+  });
   if(!playNow){ audio.pause(); playing=false; syncBtn() }
 }
 
@@ -339,7 +392,7 @@ function cachePages(p){
     try{
       var c=await mcache(), pgs=pagesOf(p.hizb);
       for(var i=0;i<pgs.length;i++){
-        var u=imgUrl(pgs[i]);
+        var u=pageSrc(pgs[i],p.hizb);
         if(await c.match(u)) continue;
         try{ var r=await fetch(u,{mode:'cors'}); if(r.ok){ await c.put(u,r) } }catch(e){}
       }
@@ -352,8 +405,9 @@ function openImages(p){
   cachePages(p);
   pagesOf(p.hizb).forEach(function(pg){
     var im=document.createElement('img'); im.loading='lazy'; im.alt='صفحة '+ar(pg);
-    im.src=imgUrl(pg);
-    cachedUrl(imgUrl(pg)).then(function(u){ if(u!==imgUrl(pg)) im.src=u });
+    var src=pageSrc(pg,p.hizb); im.src=src;
+    cachedUrl(src).then(function(u){ if(u!==src) im.src=u });
+    im.onerror=function(){ if(this.src.indexOf('.webp')>-1){ this.onerror=null; this.src=imgUrl(pg) } };
     ov.appendChild(im);
   });
   ov.classList.add('open'); document.getElementById('imgClose').hidden=false;
@@ -390,9 +444,8 @@ function bgCache(p){
   bgBusy[p.hizb]=1;
   (async function(){
     try{
-      var vs=await loadVerses(p.hizb); if(!vs || !vs.length) return;
-      var urls=[]; vs.forEach(function(v){ urls.push(iaUrl(v.k,v.j||1)) });
-      if(!audioOnly()) pagesOf(p.hizb).forEach(function(pg){ urls.push(imgUrl(pg)) });
+      var urls=await mediaUrls(p); if(!urls.length) return;
+      if(audioOnly()) urls=urls.filter(function(u){ return u.indexOf('.webp')<0 && u.indexOf('.svg')<0 });
       localStorage.setItem('urls.'+p.hizb, JSON.stringify(urls));
       var c=await mcache(), done=0, total=urls.length;
       for(var i=0;i<total;i++){
@@ -413,11 +466,10 @@ function ensurePart(p,label){
     (function(){
       (async function(){
         try{
-          var vs=await loadVerses(p.hizb);
-          if(!vs || !vs.length) throw new Error('verses');
-          var c=await mcache(), urls=[];
-          vs.forEach(function(v){ urls.push(iaUrl(v.k,v.j||1)) });
-          if(!audioOnly()) pagesOf(p.hizb).forEach(function(pg){ urls.push(imgUrl(pg)) });
+          var urls=await mediaUrls(p);
+          if(!urls.length) throw new Error('verses');
+          if(audioOnly()) urls=urls.filter(function(u){ return u.indexOf('.webp')<0 && u.indexOf('.svg')<0 });
+          var c=await mcache();
           localStorage.setItem('urls.'+p.hizb, JSON.stringify(urls));
           var total=urls.length, done=0;
           for(var i=0;i<urls.length;i++){
@@ -684,7 +736,33 @@ async function doDeleteDay(dk){
   toast(msg);
 }
 
-if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
+function showUpd(){ var u=document.getElementById('upd'); if(u) u.classList.add('on') }
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){
+    try{ reg.update() }catch(e){}
+    reg.addEventListener('updatefound',function(){
+      var nw=reg.installing;
+      if(!nw) return;
+      nw.addEventListener('statechange',function(){
+        if(nw.state==='installed' && navigator.serviceWorker.controller) showUpd();
+      });
+    });
+    document.getElementById('updbtn').onclick=function(){
+      try{ sessionStorage.setItem('swreload','1') }catch(e){}
+      navigator.serviceWorker.getRegistration().then(function(r){
+        if(r && r.waiting){ r.waiting.postMessage('skip') }
+        setTimeout(function(){ location.reload() },400);
+      });
+    };
+  }).catch(function(){});
+  var reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+    if(reloaded) return; reloaded=true;
+    var once=false; try{ once=sessionStorage.getItem('swreload')==='1' }catch(e){}
+    if(once){ try{ sessionStorage.removeItem('swreload') }catch(e){} }
+    if(once || !navigator.serviceWorker.controller){ location.reload() }
+  });
+}
 </script>
 </body>
 </html>
