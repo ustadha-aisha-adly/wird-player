@@ -2,6 +2,22 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>/* wardy: namespace storage so it never touches the main player's keys */
+(function(){try{
+var P='wardy.',R=window.localStorage;
+function ks(){var a=[];for(var i=0;i<R.length;i++){var k=R.key(i);if(k&&k.indexOf(P)===0)a.push(k)}return a}
+var A={
+ getItem:function(k){return R.getItem(P+k)},
+ setItem:function(k,v){R.setItem(P+k,v)},
+ removeItem:function(k){R.removeItem(P+k)},
+ clear:function(){ks().forEach(function(k){R.removeItem(k)})},
+ key:function(i){return ks()[i]||null}
+};
+Object.defineProperty(A,'length',{get:function(){return ks().length}});
+Object.defineProperty(window,'localStorage',{configurable:true,get:function(){return A}});
+}catch(e){}})();
+</script>
+
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>أورادي</title>
 <style>
