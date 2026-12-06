@@ -50,6 +50,11 @@ h1.day{font-size:26px;margin:8px 0 4px;color:var(--pur);font-weight:900}
 .ptime{font-size:19px;font-weight:900;color:var(--pur);font-variant-numeric:tabular-nums;background:#fff;border:2px dashed var(--pink);border-radius:14px;padding:3px 8px;font-family:inherit;cursor:pointer}
 .pacts{display:flex;flex-direction:column;gap:8px;width:100%}
 .pacts button{width:100%;min-height:46px;font-size:15px;padding:0 4px}
+.rrow{display:flex;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:900;color:var(--mute);margin-top:2px}
+.rrow select{font-family:inherit;font-size:14px;font-weight:900;color:var(--pur);border:2px solid var(--pink);border-radius:10px;padding:2px 4px;min-height:34px;background:#fff}
+#playall{display:flex;gap:8px;align-items:center;margin:14px 0 0}
+#playall button{flex:1;background:var(--pur);color:#fff;font-size:18px;min-height:54px;border-radius:18px;box-shadow:0 4px 0 #3f1d63}
+#playall select{font-family:inherit;font-size:15px;font-weight:900;color:var(--pur);border:2px solid var(--pink);border-radius:14px;padding:4px 6px;min-height:50px;background:#fff}
 .aud{background:var(--teal);color:#fff}
 .img{background:#fff;border:2px solid var(--teal);color:var(--teal2)}
 
@@ -121,6 +126,11 @@ tr.rest td{color:var(--mute);font-weight:800}
   <p class="sub" id="daySub">بصوت الشيخ محمود خليل الحصري · قصر المنفصل</p>
   <div id="parts"></div>
 
+  <div id="playall">
+    <button id="pall">▶ شغّل الورد كله</button>
+    <select id="pallrep" aria-label="تكرار الورد كله"></select>
+  </div>
+
   <h1 class="day" style="margin-top:28px">الجدول الأسبوعي</h1>
   <p class="sub">دوس على أي يوم يفتح لك ورده</p>
   <table id="wk"><thead><tr><th>اليوم</th><th>الجديد</th><th>القريب</th><th>البعيد</th></tr></thead><tbody></tbody></table>
@@ -148,6 +158,7 @@ var REC='Husary_128kbps', RECNAME='الشيخ محمود خليل الحصري �
 var IA='https://archive.org/download/64kb---ayat--alhosary--moratal--by----qasr--almonfasel----radio--recording----';
 var audio=new Audio(); audio.preload='auto';
 var plan=null, parts=[], cur=-1, idx=0, repLeft=1, speed=1, rep=1, verses=[], playing=false, left=900, LIMIT=900, tick=null;
+var cyclesLeft=1, seqOn=false, seqPos=0, seqCycles=1, seqLeft=1;
 
 function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
 function p3(n){n=String(n);while(n.length<3)n='0'+n;return n}
@@ -195,11 +206,14 @@ function tickStart(){
   tick=setInterval(function(){
     if(!playing) return;
     left--;
-    if(left<=0){ left=0; saveLeft(); audio.pause(); playing=false; syncBtn(); setBar(); updateTimes(); renderParts(); clearInterval(tick); tick=null; return }
+    if(left<=0){ left=0; saveLeft(); audio.pause(); playing=false; seqOn=false; syncBtn(); setBar(); updateTimes(); renderParts(); clearInterval(tick); tick=null; return }
     saveLeft(); setBar(); updateTimes();
   },1000);
 }
 function saveLeft(){ if(cur<0)return; localStorage.setItem('tm.'+parts[cur].key, String(left)) }
+function partRep(p){ var v=localStorage.getItem('rep.'+p.key); var n=v?+v:1; return (isNaN(n)||n<1)?1:n }
+function setPartRep(p,n){ localStorage.setItem('rep.'+p.key, String(n)); if(cur>=0 && parts[cur].key===p.key) cyclesLeft=Math.max(cyclesLeft,1) }
+function wirdRep(){ var v=localStorage.getItem('repall'); var n=v?+v:1; return (isNaN(n)||n<1)?1:n }
 function leftOf(p){ var v=localStorage.getItem('tm.'+p.key); if(v===null) return LIMIT; var n=+v; return (isNaN(n)||n<0)?LIMIT:n }
 
 function playVerse(i){
@@ -225,8 +239,24 @@ audio.addEventListener('error',function(){
 audio.addEventListener('ended',function(){
   if(repLeft>1){ repLeft--; playVerse(idx); return }
   if(idx+1<verses.length){ repLeft=rep; playVerse(idx+1); return }
-  playing=false; syncBtn();
+  if(cyclesLeft>1){ cyclesLeft--; repLeft=rep; playVerse(0); return }
+  if(seqOn && seqNext()) return;
+  playing=false; seqOn=false; syncBtn();
 });
+function seqNext(){
+  var i=cur+1;
+  while(i<parts.length && leftOf(parts[i])<=0){ i++; }
+  if(i<parts.length){ startPart(i,true); return true }
+  if(seqLeft>1){ seqLeft--; var j=0; while(j<parts.length && leftOf(parts[j])<=0){ j++ } if(j<parts.length){ startPart(j,true); return true } }
+  return false;
+}
+function playAll(){
+  if(!parts.length) return;
+  seqOn=true; seqCycles=wirdRep(); seqLeft=seqCycles;
+  var j=0; while(j<parts.length && leftOf(parts[j])<=0){ j++ }
+  if(j>=parts.length){ toast('كل أجزاء اليوم خلص وقتها — دوس على الساعة تبدأ ١٥ دقيقة'); return }
+  startPart(j,true);
+}
 audio.addEventListener('playing',function(){ playing=true; syncBtn(); tickStart() });
 audio.addEventListener('pause',function(){ playing=false; syncBtn() });
 
@@ -235,6 +265,8 @@ function syncBtn(){ document.getElementById('play').textContent = playing?'⏸ �
 function startPart(i,playNow){
   cur=i; var p=parts[i];
   left=leftOf(p);
+  if(left<=0){ toast('خلص وقت '+p.name+' — دوس على الساعة تبدأ ١٥ دقيقة جديدة'); playing=false; seqOn=false; syncBtn(); return }
+  cyclesLeft = seqOn ? 1 : partRep(p);
   verses=[]; idx=0; repLeft=rep;
   document.querySelectorAll('.part').forEach(function(el,j){ el.classList.toggle('on',j===i) });
   setBar(); renderParts();
@@ -251,18 +283,25 @@ function renderParts(){
       '<button class="ptime" data-i="'+i+'" title="ابدأ ١٥ دقيقة">'+(lv>0?'⏱ '+mmss(lv):'خلص الوقت')+'</button>'+
       '<span class="sub" style="margin:0;font-size:13px">'+ar(pagesOf(p.hizb).length)+' صفحة</span></div>'+
       '<div class="pacts"><button class="aud">▶ صوت</button><button class="img">🖼 صورة</button>'+
-      (lv<=0?'<button class="again" style="background:var(--yel);color:#4a3200">↻ ١٥ دقيقة</button>':'')+'</div>';
+      (lv<=0?'<button class="again" style="background:var(--yel);color:#4a3200">↻ ١٥ دقيقة</button>':'')+'</div>'+
+      '<div class="rrow">تكرار<select class="rsel" data-i="'+i+'">'+repOpts(partRep(p))+'</select></div>';
     if(localStorage.getItem('off.'+p.hizb)==='1'){
       var b=document.createElement('div'); b.className='off'; b.textContent='✓ متاح أوفلاين'; d.appendChild(b);
     }
     d.querySelector('.aud').onclick=function(){ ensurePart(p).then(function(){ startPart(i,true); window.scrollTo({top:0,behavior:'smooth'}) }).catch(function(){}) };
     var ag=d.querySelector('.again'); if(ag) ag.onclick=function(){ restartPart(i) };
     d.querySelector('.ptime').onclick=function(){ restartPart(i) };
+    var rs=d.querySelector('.rsel'); if(rs) rs.onchange=function(){ setPartRep(p,+this.value); localStorage.setItem('rep.'+p.key,String(+this.value)); };
     d.querySelector('.img').onclick=function(){ ensurePart(p).then(function(){ openImages(p) }).catch(function(){}) };
     box.appendChild(d);
   });
 }
 
+function repOpts(sel){
+  var o='';
+  for(var n=1;n<=10;n++){ o+='<option value="'+n+'"'+(n===sel?' selected':'')+'>×'+ar(n)+'</option>' }
+  return o;
+}
 function updateTimes(){
   parts.forEach(function(p,i){
     var el=document.querySelector('.ptime[data-i="'+i+'"]'); if(!el) return;
@@ -375,6 +414,8 @@ function stepDay(delta){
   var y=document.getElementById('parts').getBoundingClientRect().top+window.pageYOffset-110;
   window.scrollTo({top:y,behavior:'smooth'});
 }
+document.getElementById('pall').onclick=function(){ playAll() };
+document.getElementById('pallrep').onchange=function(){ localStorage.setItem('repall',this.value); if(seqOn) seqLeft=+this.value };
 document.getElementById('tbTime').onclick=function(){
   if(cur<0){ if(parts.length) restartPart(0) } else { restartPart(cur) }
 };
@@ -398,6 +439,7 @@ window.addEventListener('popstate',function(e){
   rp.value='1';
   var s=localStorage.getItem('speed'); if(s){speed=+s; sp.value=s}
   var r2=localStorage.getItem('rep'); if(r2){rep=+r2; repLeft=rep; rp.value=r2}
+  var pa=document.getElementById('pallrep'); if(pa){ pa.innerHTML=repOpts(wirdRep()); pa.value=String(wirdRep()) }
 })();
 
 var DAYKEYS=['sat','sun','mon','tue','wed','thu','fri'];
