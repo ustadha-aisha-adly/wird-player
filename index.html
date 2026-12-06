@@ -15,6 +15,7 @@ var A={
 };
 Object.defineProperty(A,'length',{get:function(){return ks().length}});
 Object.defineProperty(window,'localStorage',{configurable:true,get:function(){return A}});
+if(!A.getItem('hizbLang'))A.setItem('hizbLang','ar');
 }catch(e){}})();
 </script>
 
