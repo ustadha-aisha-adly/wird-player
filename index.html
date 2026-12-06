@@ -618,7 +618,7 @@ function renderLists(os){
   var ml=$('myList'),sl=$('sideList');ml.innerHTML='';sl.innerHTML='';
   $('sideHead').textContent=L('قائمتي (','My list (')+os.length+')';
   if(!os.length){
-    var e1=document.createElement('p');e1.className='note';e1.textContent=L('قائمتك فارغة. افتحي القائمة ☰ ثم «اختيار الأحزاب».','Your list is empty. Open the ☰ menu, then "Choose hizbs".');ml.appendChild(e1);
+    var e1=document.createElement('p');e1.className='note';e1.textContent=L('قائمتك فارغة. افتحي «الورد اليومي» وابدأي ورد النهاردة.','Your list is empty. Open "Daily wird" and start today's wird.');ml.appendChild(e1);
     var e2=document.createElement('div');e2.className='none';e2.textContent=L('لم تختاري شيئًا بعد','Nothing chosen yet');sl.appendChild(e2);
   }
   os.forEach(function(h,i){
@@ -642,7 +642,7 @@ function renderLists(os){
     pl.textContent=L('تم '+dn+' من '+tot+' أحزاب','Done '+dn+' of '+tot+' hizbs')+(playing&&qi>=0?L(' · المقطع '+(qi+1)+' من '+queue.length,' · clip '+(qi+1)+' of '+queue.length):'')}
   else pl.textContent='';
   var ls=$('listState');
-  ls.innerHTML=!os.length?'':(listOK?'<span class="okb">'+L('✔ القائمة مؤكدة','✔ List confirmed')+'</span>':'<span class="wnb">'+L('لم تُؤكَّد بعد. افتحي «اختيار الأحزاب» واضغطي تأكيد.','Not confirmed yet. Open "Choose hizbs" and press Confirm.')+'</span>');
+  ls.innerHTML=!os.length?'':(listOK?'<span class="okb">'+L('✔ القائمة مؤكدة','✔ List confirmed')+'</span>':'<span class="wnb">'+L('لم تُؤكَّد بعد.','Not confirmed yet. Press Confirm.')+'</span>');
   $('editList').style.display=os.length?'':'none';
 }
 function confirmList(){
