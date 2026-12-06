@@ -2,6 +2,22 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
+<script>/* wardy: namespace storage so it never touches the main player's keys */
+(function(){try{
+var P='wardy.',R=window.localStorage;
+function ks(){var a=[];for(var i=0;i<R.length;i++){var k=R.key(i);if(k&&k.indexOf(P)===0)a.push(k)}return a}
+var A={
+ getItem:function(k){return R.getItem(P+k)},
+ setItem:function(k,v){R.setItem(P+k,v)},
+ removeItem:function(k){R.removeItem(P+k)},
+ clear:function(){ks().forEach(function(k){R.removeItem(k)})},
+ key:function(i){return ks()[i]||null}
+};
+Object.defineProperty(A,'length',{get:function(){return ks().length}});
+Object.defineProperty(window,'localStorage',{configurable:true,get:function(){return A}});
+}catch(e){}})();
+</script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f6b4f">
@@ -1511,6 +1527,19 @@ if(document.readyState!=='loading')sInitSurahs();else document.addEventListener(
     }).catch(function(){});
   };
   render();
+})();
+</script>
+<script>/* wardy: wird-only scope — remove the sections this app does not include */
+(function(){
+  function strip(){
+    ['.nav[data-v="pick"]','.nav[data-v="surah"]','.nav[data-v="fav"]','.nav[data-v="files"]','.nav[data-v="opts"]',
+     '#v-pick','#v-surah','#v-fav','#v-files','#v-opts','#sCard'].forEach(function(s){
+      var n=document.querySelector(s); if(n&&n.parentNode) n.parentNode.removeChild(n);
+    });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){setTimeout(strip,400);setTimeout(strip,1500)});
+  else {setTimeout(strip,400);setTimeout(strip,1500)}
+  window.addEventListener('load',function(){setTimeout(strip,600)});
 })();
 </script>
 </body>
