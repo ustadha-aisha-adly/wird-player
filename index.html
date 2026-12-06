@@ -73,6 +73,15 @@ tr.rest td{color:var(--mute);font-weight:800}
 #toast{position:fixed;inset-inline:0;bottom:18px;z-index:95;display:flex;justify-content:center;pointer-events:none}
 #toast div{background:var(--pur);color:#fff;font-weight:900;font-size:15px;padding:12px 18px;border-radius:16px;box-shadow:0 8px 20px rgba(0,0,0,.25);max-width:92vw;text-align:center;opacity:0;transition:opacity .25s}
 #toast div.on{opacity:1}
+#conf{position:fixed;inset:0;z-index:92;background:rgba(42,34,51,.55);display:none;align-items:center;justify-content:center;padding:20px}
+#conf.open{display:flex}
+.cfbox{background:#fff;border-radius:24px;padding:22px 18px;max-width:420px;width:100%;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+#cftxt{color:var(--pur);font-size:18px;font-weight:900;margin-bottom:6px}
+#cfsub{color:var(--mute);font-size:15px;margin-bottom:14px}
+.cfbtns{display:flex;gap:10px}
+.cfbtns button{flex:1;min-height:50px;font-size:17px;border-radius:16px}
+#cfyes{background:#c0392b;color:#fff}
+#cfno{background:#fff;border:2px solid var(--pink);color:var(--pur)}
 #dl{position:fixed;inset:0;z-index:90;background:rgba(42,34,51,.55);display:none;align-items:center;justify-content:center;padding:20px}
 #dl.open{display:flex}
 .dlbox{background:#fff;border-radius:24px;padding:22px 18px;max-width:420px;width:100%;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.25)}
@@ -125,6 +134,10 @@ tr.rest td{color:var(--mute);font-weight:800}
   <div class="dlbtns"><button id="dlretry" hidden>حاول تاني</button><button id="dlcancel">إلغاء</button></div>
 </div></div>
 
+<div id="conf"><div class="cfbox">
+  <div id="cftxt">…</div><div id="cfsub"></div>
+  <div class="cfbtns"><button id="cfyes">أمسح</button><button id="cfno">إلغاء</button></div>
+</div></div>
 <div id="toast"><div id="toastmsg"></div></div>
 <div id="imgov"></div>
 <button id="imgClose" hidden>✕</button>
@@ -493,10 +506,23 @@ function ensureDay(dk){
     ensurePart(p,'يوم '+(DAYAR[dk]||'')+' · '+p.name+' ('+ar(i+1)+'/'+ar(ps.length)+')').then(function(){ i++; step() }).catch(function(){ renderWeek() });
   })();
 }
-async function deleteDay(dk){
+var pendingDay=null;
+function deleteDay(dk){
   var hz=dayHizbs(dk).filter(function(h){return h!=null});
   if(!hz.length) return;
-  if(!confirm('أمسح اللي اتنزّل ليوم '+(DAYAR[dk]||'')+' من الجهاز؟ هينفع تنزّله تاني في أي وقت.')) return;
+  pendingDay=dk;
+  document.getElementById('cftxt').textContent='أمسح اللي اتنزّل ليوم '+(DAYAR[dk]||'')+'؟';
+  document.getElementById('cfsub').textContent='الملفات هتتشال من الجهاز، وتقدري تنزّلها تاني في أي وقت.';
+  document.getElementById('conf').classList.add('open');
+}
+document.getElementById('cfno').onclick=function(){ document.getElementById('conf').classList.remove('open'); pendingDay=null };
+document.getElementById('cfyes').onclick=function(){
+  var dk=pendingDay; pendingDay=null;
+  document.getElementById('conf').classList.remove('open');
+  if(dk) doDeleteDay(dk);
+};
+async function doDeleteDay(dk){
+  var hz=dayHizbs(dk).filter(function(h){return h!=null});
   var others={};
   DAYKEYS.forEach(function(k){ if(k===dk) return; dayHizbs(k).forEach(function(h){ if(h!=null) others[h]=1 }) });
   var c=await mcache(), freed=0, removed=0, kept=[];
