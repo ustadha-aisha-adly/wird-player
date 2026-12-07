@@ -23,7 +23,7 @@ jobs:
         run: |
           P=$(ls media/p*.webp | sed 's/[^0-9]//g' | paste -sd, -)
           echo "pages: $P"
-          OUT_DIR=media PAGES="$P" python3 .github/pages_build.py
+          FORCE=1 OUT_DIR=media PAGES="$P" python3 .github/pages_build.py
       - name: commit pages
         if: always()
         run: |
