@@ -17,7 +17,7 @@ if(!A.getItem('hizbLang'))A.setItem('hizbLang','ar');
 <meta name="theme-color" content="#f6c93a">
 <meta name="build" content="b20">
 <link rel="manifest" href="manifest.webmanifest">
-<title>جدول الراسخات</title>
+<title>وردي</title>
 <style>
 :root{--ink:#2a2233;--mute:#6f6578;--pink:#f1cde1;--pinkbg:#fdf2f8;--pur:#5a2b8c;--teal:#2db39a;--teal2:#0f7a67;--yel:#f6c93a;--yel2:#d9a920;--card:#fff}
 *{box-sizing:border-box}
@@ -171,7 +171,7 @@ body.hasupd{padding-bottom:96px}
 <div id="topbar">
   <div class="tbrow">
     <button class="pill" id="back">رجوع</button>
-    <div id="tbTitle">جدول الراسخات</div>
+    <div id="tbTitle">وردي</div>
     <button id="tbTime" title="ابدأ ١٥ دقيقة">⏱ ١٥:٠٠</button>
     <button id="barToggle" title="اطوي الشريط">▲</button>
   </div>
@@ -301,7 +301,7 @@ function loadVerses(h){
 function timerVal(p){ return (tmKey && p && p.key===tmKey) ? left : leftOf(p) }
 function partByKey(k){ if(!k) return null; for(var i=0;i<parts.length;i++){ if(parts[i].key===k) return parts[i] } return null }
 function setBar(){
-  if(cur<0){document.getElementById('tbTitle').textContent='جدول الراسخات';document.getElementById('tbTime').textContent='⏱ '+mmss(LIMIT);return}
+  if(cur<0){document.getElementById('tbTitle').textContent='وردي';document.getElementById('tbTime').textContent='⏱ '+mmss(LIMIT);return}
   var p=parts[cur], v=timerVal(p);
   document.getElementById('tbTitle').textContent=p.name+' · حزب '+ar(p.hizb);
   document.getElementById('tbTime').textContent= v>0 ? '⏱ '+mmss(v) : 'خلص الوقت';
