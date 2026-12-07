@@ -63,7 +63,7 @@ def raster(svg, png):
 
 def page(pg):
     out = os.path.join(OUT, 'p%03d.webp' % pg)
-    if os.path.exists(out) and os.path.getsize(out) > 5000:
+    if not os.environ.get('FORCE') and os.path.exists(out) and os.path.getsize(out) > 5000:
         return pg, os.path.getsize(out), 'skip'
     svg = os.path.join(WORK, 'p%03d.svg' % pg)
     png = os.path.join(WORK, 'p%03d.png' % pg)
