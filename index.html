@@ -181,12 +181,12 @@ body.hasupd{padding-bottom:96px}
     <select id="speed" aria-label="السرعة"></select>
     <select id="rep" aria-label="التكرار"></select>
   </div>
-  <div id="seekrow"><input type="range" id="seek" min="0" max="1000" value="0" aria-label="شريط التقديم"><span id="seektxt">٠:٠٠ / ٠:٠٠</span></div>
+  <div id="seekrow"><input type="range" id="seek" min="0" max="1000" value="0" aria-label="شريط التقديم"><span id="seektxt">0:00 / 0:00</span></div>
 </div>
 
 <main>
   <div class="daynav">
-    <span id="dayCount">١/٧</span>
+    <span id="dayCount">1/7</span>
     <button class="dbtn" id="prevDay" aria-label="السابق">‹</button>
     <h1 id="dayName">…</h1>
     <button class="dbtn" id="nextDay" aria-label="التالي">›</button>
@@ -244,7 +244,7 @@ var TMP='wtm2.';
   if(bare.indexOf('tm.')===0 || bare.indexOf('wtm.')===0) localStorage.removeItem(bare) } }catch(e){} })();
 var cyclesLeft=1, seqOn=false, seqPos=0, seqCycles=1, seqLeft=1, single=false, singleSrc='', segs=[], segIdx=0;
 
-function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
+function ar(n){return String(n)}   /* أرقام إنجليزي 0-9 */
 function p3(n){n=String(n);while(n.length<3)n='0'+n;return n}
 function mmss(s){s=Math.max(0,Math.floor(s));return ar(Math.floor(s/60))+':'+ar(('0'+(s%60)).slice(-2))}
 function pagesOf(h){var a=RUBP[4*(h-1)],b=RUBP[4*h]-1,o=[];for(var p=a;p<=b;p++)o.push(p);return o}
@@ -349,7 +349,7 @@ function activeTo(i){
   if(left<=0) left=LIMIT;
   return p;
 }
-/* دوسة الساعة = تصفير فوري لـ١٥:٠٠ وعدّ تنازلي من الأول، حتى لو كان شغال */
+/* دوسة الساعة = تصفير فوري لـ15:00 وعدّ تنازلي من الأول، حتى لو كان شغال */
 function startTimer(i){ if(i>=0&&parts[i]) startPart(i,true); }
 function partRep(p){ var v=localStorage.getItem('rep.'+p.key); var n=v?+v:1; return (isNaN(n)||n<1)?1:n }
 function setPartRep(p,n){ localStorage.setItem('rep.'+p.key, String(n)); if(cur>=0 && parts[cur].key===p.key) cyclesLeft=Math.max(cyclesLeft,1) }
@@ -413,7 +413,7 @@ function playAll(){
   if(!parts.length) return;
   seqOn=true; seqCycles=wirdRep(); seqLeft=seqCycles;
   var j=0; while(j<parts.length && leftOf(parts[j])<=0){ j++ }
-  if(j>=parts.length){ toast('كل أجزاء اليوم خلص وقتها — دوس على الساعة تبدأ ١٥ دقيقة'); return }
+  if(j>=parts.length){ toast('كل أجزاء اليوم خلص وقتها — دوس على الساعة تبدأ 15 دقيقة'); return }
   startPart(j,true);
 }
 audio.addEventListener('timeupdate',function(){
@@ -508,7 +508,7 @@ function repOpts(sel){
   for(var n=1;n<=10;n++){ o+='<option value="'+n+'"'+(n===sel?' selected':'')+'>×'+ar(n)+'</option>' }
   return o;
 }
-function spdLabel(){ return (speed===Math.round(speed)?ar(speed):ar(String(speed).replace('.','٫')))+'×' }
+function spdLabel(){ return String(speed)+'×' }
 var SPDL=[0.75,1,1.25,1.5,2];
 function cycleSpeed(){
   var i=SPDL.indexOf(speed); i=(i+1)%SPDL.length; speed=SPDL[i];
@@ -680,7 +680,7 @@ document.getElementById('play').onclick=function(){
   if(cur<0){ if(parts.length) startPart(0,true); return }
   if(playing){ audio.pause() } else {
     pausedByTimer=false;
-    if(tmKey && left<=0){ left=LIMIT; saveLeft(); toast('دورة جديدة — ١٥ دقيقة') }
+    if(tmKey && left<=0){ left=LIMIT; saveLeft(); toast('دورة جديدة — 15 دقيقة') }
     playVerse(idx)
   }
 };
@@ -729,7 +729,7 @@ window.addEventListener('popstate',function(e){
 
 (function initSelects(){
   var sp=document.getElementById('speed'), rp=document.getElementById('rep'), v=0.75;
-  while(v<=3.001){ var o=document.createElement('option'); o.value=String(v); o.textContent=(v===Math.round(v)?ar(v):ar(String(v).replace('.','٫')))+'×'; sp.appendChild(o); v=Math.round((v+0.25)*100)/100 }
+  while(v<=3.001){ var o=document.createElement('option'); o.value=String(v); o.textContent=String(v)+'×'; sp.appendChild(o); v=Math.round((v+0.25)*100)/100 }
   sp.value='1';
   for(var r=1;r<=10;r++){ var o2=document.createElement('option'); o2.value=String(r); o2.textContent='×'+ar(r); rp.appendChild(o2) }
   rp.value='1';
@@ -798,7 +798,7 @@ async function updateCacheLine(){
   try{
     var c=await mcache(), ks=await c.keys(), tot=0;
     for(var i=0;i<ks.length;i++){ var r=await c.match(ks[i]); if(r){ try{ tot+=(await r.blob()).size }catch(e){} } }
-    el.textContent = tot ? ('المخزّن على الجهاز: '+ar((tot/1048576).toFixed(1).replace('.','٫'))+' ميجا') : 'مفيش حاجة متخزّنة على الجهاز';
+    el.textContent = tot ? ('المخزّن على الجهاز: '+(tot/1048576).toFixed(1)+' ميجا') : 'مفيش حاجة متخزّنة على الجهاز';
   }catch(e){}
 }
 function renderWeek(){
@@ -890,7 +890,7 @@ async function doDeleteDay(dk){
     localStorage.removeItem('off.'+h); localStorage.removeItem('urls.'+h);
   }
   renderWeek(); renderParts(); updateCacheLine();
-  var mb=ar((freed/1048576).toFixed(1).replace('.','٫'));
+  var mb=(freed/1048576).toFixed(1);
   var msg = removed ? ('اتمسح '+ar(removed)+' ملف · اتفكّ '+mb+' ميجا') : 'مفيش حاجة متخزّنة لليوم ده';
   if(kept.length) msg += ' · حزب '+kept.map(ar).join(' و ')+' مشترك مع يوم تاني فاتساب';
   toast(msg);
