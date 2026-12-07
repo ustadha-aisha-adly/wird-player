@@ -107,6 +107,11 @@ body.imgopen #imgov{padding-top:calc(var(--barh,80px) + 8px)}
 #imgClose{display:none !important}
 .hint{color:var(--mute);font-size:15px;text-align:center;margin:18px 0}
 .off{color:var(--teal2);font-size:13px;font-weight:900;margin-top:2px}
+.cntrow{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:1px}
+.cntnum{font-size:13px;font-weight:900;color:#8a6d00;background:#fffdf4;border:2px solid #f0e0b8;border-radius:999px;padding:2px 9px;min-height:28px;min-width:52px;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;cursor:pointer;user-select:none}
+.cntnum.ok{background:#e8f8ee;border-color:#7ed4a1;color:#1f7a45}
+.cntbtn{width:38px;min-height:28px;border-radius:999px;border:2px solid var(--teal);background:var(--teal);color:#fff;font-size:17px;font-weight:900;line-height:1;padding:0;font-family:inherit;cursor:pointer}
+.cntbtn.max{background:#e6f7f3;border-color:#bfe9e0;color:#9fc9c0}
 .dact{display:flex;gap:4px;justify-content:center;margin-top:4px}
 .dact button{width:30px;height:30px;border-radius:10px;font-size:14px;line-height:1;background:#fff;border:2px solid var(--pink);color:var(--pur);padding:0}
 .dact button.ready{background:var(--teal);border-color:var(--teal);color:#fff}
@@ -212,6 +217,7 @@ body.hasupd{padding-bottom:96px}
   <p class="sub">دوس على أي يوم يفتح لك ورده</p>
   <table id="wk"><thead><tr><th>اليوم</th><th>الجديد</th><th>القريب</th><th>البعيد</th></tr></thead><tbody></tbody></table>
   <p class="sub" id="cacheline" style="text-align:center;margin-top:10px"></p>
+  <p class="sub" id="hits" style="text-align:center;margin-top:2px;font-size:12px;opacity:.7"></p>
 </main>
 
 <div id="dl"><div class="dlbox">
@@ -248,7 +254,8 @@ var plan=null, parts=[], cur=-1, idx=0, repLeft=1, speed=1, rep=1, verses=[], pl
 var TMP='wtm2.';
 (function(){ try{ for(var i=localStorage.length-1;i>=0;i--){ var k=localStorage.key(i); if(!k) continue;
   var bare=k.replace(/^wardy\./,'');
-  if(bare.indexOf('tm.')===0 || bare.indexOf('wtm.')===0) localStorage.removeItem(bare) } }catch(e){} })();
+  if(bare.indexOf('tm.')===0 || bare.indexOf('wtm.')===0) localStorage.removeItem(bare);
+  if(bare.indexOf('cnt.')===0 && bare.indexOf('cnt.'+todayStamp()+'.')!==0) localStorage.removeItem(bare) } }catch(e){} })();
 var cyclesLeft=1, seqOn=false, seqPos=0, seqCycles=1, seqLeft=1, single=false, singleSrc='', segs=[], segIdx=0;
 
 function ar(n){return String(n)}   /* أرقام إنجليزي 0-9 */
@@ -498,7 +505,12 @@ function renderParts(){
       '<button class="aud" title="تشغيل">'+((cur===i&&playing)?'⏸':'▶')+'</button>'+
       '<button class="pspd" data-i="'+i+'" title="السرعة">'+spdLabel()+'</button>'+
       '<button class="prpt" data-i="'+i+'" title="التكرار">×'+ar(partRep(p))+'</button>'+
-      '</div>';
+      '</div>'+
+      (function(){ var r=cntRange(p), n=cntGet(p);
+        return '<div class="cntrow">'+
+          '<button class="cntbtn'+(n>=r[1]?' max':'')+'" title="زوّدي تكرار">+</button>'+
+          '<span class="cntnum'+(n>=r[0]?' ok':'')+'" title="اضغطي لتقليل العدد">'+ar(n)+'/'+ar(r[1])+'</span>'+
+        '</div>' })();
     if(localStorage.getItem('off.'+p.hizb)==='1'){
       var b=document.createElement('div'); b.className='off'; b.setAttribute('data-h',String(p.hizb)); b.textContent='✓ متاح أوفلاين'; d.appendChild(b);
     }
@@ -506,6 +518,8 @@ function renderParts(){
     var ag=d.querySelector('.again'); if(ag) ag.onclick=function(){ restartPart(i) };
     d.querySelector('.pspd').onclick=function(){ cycleSpeed() };
     d.querySelector('.prpt').onclick=function(){ cycleRep(p) };
+    d.querySelector('.cntbtn').onclick=function(ev){ ev.stopPropagation(); cntBump(p,1); renderParts() };
+    d.querySelector('.cntnum').onclick=function(ev){ ev.stopPropagation(); cntBump(p,-1); renderParts() };
     d.querySelector('.img').onclick=function(){ openImages(p); bgCache(p) };
     box.appendChild(d);
   });
@@ -822,6 +836,19 @@ function todayStamp(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+
 function tickKey(dk,kk){return 'tick.'+todayStamp()+'.'+dk+'.'+kk}
 function isTicked(dk,kk){try{return localStorage.getItem(tickKey(dk,kk))==='1'}catch(e){return false}}
 function toggleTick(dk,kk){try{ if(isTicked(dk,kk)) localStorage.removeItem(tickKey(dk,kk)); else localStorage.setItem(tickKey(dk,kk),'1') }catch(e){}}
+/* عدّاد التكرار اليدوي لكل بند: الجديد 5-7، القريب 3-5، البعيد 2-3 */
+var CNTR={hifz:[5,7],qareeb:[3,5],baaeed:[2,3]};
+function cntKind(p){ var a=String((p&&p.key)||'').split('.'); return a.length>1?a[a.length-1]:'' }
+function cntRange(p){ var r=CNTR[cntKind(p)]; return r||[1,3] }
+function cntKeyOf(p){ return 'cnt.'+todayStamp()+'.'+p.key }
+function cntGet(p){ try{ var v=localStorage.getItem(cntKeyOf(p)); var n=v?parseInt(v,10):0; return (isNaN(n)||n<0)?0:n }catch(e){return 0} }
+function cntSet(p,n){ try{ localStorage.setItem(cntKeyOf(p),String(n)) }catch(e){} }
+function cntBump(p,dd){
+  var r=cntRange(p), lo=r[0], hi=r[1], n=cntGet(p), was=n;
+  n=Math.max(0,Math.min(hi,n+dd)); if(n===was) return;
+  cntSet(p,n);
+  if(was<lo && n>=lo) toast('خلصتي مدى '+p.name+' ✓');
+}
 var THUDUR=30*60, thuEnd=0, thuLeft=THUDUR, thuTicks=0, thuInt=null;
 function thuLoad(){
   try{ var j=JSON.parse(localStorage.getItem('thu.timer')||'null');
@@ -989,6 +1016,21 @@ if('serviceWorker' in navigator){
     if(once || !navigator.serviceWorker.controller){ location.reload() }
   });
 }
+/* عدّاد فتحات التطبيق — رقم إجمالي بس، من غير أي بيانات شخصية */
+(function(){
+  var el=document.getElementById('hits'); if(!el) return;
+  function cntWord(v){ v=+v||0; if(v===1) return 'مرة واحدة'; if(v===2) return 'مرتين'; if(v<=10) return ar(v)+' مرات'; return ar(v)+' مرة' }
+  var seen=false; try{ seen=sessionStorage.getItem('hits.seen')==='1' }catch(e){}
+  var u='https://abacus.jasoncameron.dev/'+(seen?'get':'hit')+'/ustadha-aisha-adly/rasikhat-opens';
+  function paint(v){ el.textContent='اتفتح '+cntWord(v) }
+  try{
+    fetch(u,{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+      if(!j || j.value==null) return;
+      paint(j.value);
+      if(!seen){ try{ sessionStorage.setItem('hits.seen','1') }catch(e){} }
+    }).catch(function(){});
+  }catch(e){}
+})();
 </script>
 </body>
 </html>
