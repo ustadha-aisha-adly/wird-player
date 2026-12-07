@@ -33,7 +33,7 @@ def verses_of(h):
         for v in j.get('verses') or []:
             k = v.get('verse_key')
             if k and k not in seen:
-                seen.add(k); out.append(k)
+                seen.add(k); out.append((k, p))
     return out
 
 def dur_of(path):
@@ -50,7 +50,8 @@ def build(h):
         print('hizb %d: no verses' % h); return None
     tmp = tempfile.mkdtemp()
     parts, times, acc = [], [], 0.0
-    for i, k in enumerate(keys):
+    for i, kp in enumerate(keys):
+        k, page = kp
         s, a = k.split(':')
         url = EVERYAYAH % (s.zfill(3), a.zfill(3))
         f = os.path.join(tmp, '%04d.mp3' % i)
@@ -60,7 +61,7 @@ def build(h):
         except Exception as e:
             print('verse %s failed: %s' % (k, e)); continue
         d = dur_of(f)
-        times.append({'k': k, 't': round(acc, 2)})
+        times.append({'k': k, 't': round(acc, 2), 'p': page})
         acc += d
         parts.append(f)
     if not parts:
