@@ -249,6 +249,14 @@ function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤�
 function p3(n){n=String(n);while(n.length<3)n='0'+n;return n}
 function mmss(s){s=Math.max(0,Math.floor(s));return ar(Math.floor(s/60))+':'+ar(('0'+(s%60)).slice(-2))}
 function pagesOf(h){var a=RUBP[4*(h-1)],b=RUBP[4*h]-1,o=[];for(var p=a;p<=b;p++)o.push(p);return o}
+/* الجزء = حزبين بالظبط: الجزء j = الحزب (2j-1) والحزب (2j) */
+var JUZPAGE=[1,22,42,62,82,102,122,142,162,182,202,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
+var JUZSTART=['1:1','2:142','2:253','3:93','4:24','4:148','5:82','6:111','7:88','8:41','9:93','11:6','12:53','15:1','17:1','18:75','21:1','23:1','25:21','27:56','29:46','33:31','36:28','39:32','41:47','46:1','51:31','58:1','67:1','78:1'];
+function pagesOfJuz(j){var a=JUZPAGE[j-1],b=(j<30?JUZPAGE[j]-1:604),o=[];for(var x=a;x<=b;x++)o.push(x);return o}
+function pagesOfPart(p){return p.juz?pagesOfJuz(p.juz):pagesOf(p.hizb)}
+function juzHizbs(j){return [2*j-1,2*j]}
+function hizbsOf(p){return p.juz?juzHizbs(p.juz):[p.hizb]}
+function labelOf(p){return p.juz?('جزء '+ar(p.juz)):('حزب '+ar(p.hizb))}
 
 function p2(n){n=String(n);while(n.length<2)n='0'+n;return n}
 var MEDIA='media/', hmeta={};
@@ -267,11 +275,19 @@ function pageSrc(pg,h){
   return imgUrl(pg);
 }
 function mediaUrls(p){
+  if(p.juz){
+    var jh=juzHizbs(p.juz);
+    return Promise.all([loadVerses(jh[0]),loadVerses(jh[1])]).then(function(a){
+      var u=[]; (a[0]||[]).concat(a[1]||[]).forEach(function(v){ u.push(iaUrl(v.k,v.j||p.juz)) });
+      pagesOfJuz(p.juz).forEach(function(pg){ u.push(imgUrl(pg)) });
+      return u;
+    });
+  }
   return hosted(p.hizb).then(function(m){
     if(m){ var u=[MEDIA+(m.file||('h'+p.hizb+'.mp3'))]; (m.pages||[]).forEach(function(pg){ u.push(MEDIA+'p'+pg+'.webp') }); return u }
     return loadVerses(p.hizb).then(function(vs){
       var u=[]; vs.forEach(function(v){ u.push(iaUrl(v.k,v.j||1)) });
-      pagesOf(p.hizb).forEach(function(pg){ u.push(imgUrl(pg)) });
+      pagesOfPart(p).forEach(function(pg){ u.push(imgUrl(pg)) });
       return u;
     });
   });
@@ -287,6 +303,9 @@ function cachedUrl(u){
 }
 function iaUrl(k,juz){var s=k.split(':'),S=+s[0],A=+s[1];return IA+'/'+p2(juz)+'.zip/'+p3(S)+p3(A)+'.mp3'}
 function fbUrl(k){var s=k.split(':'),S=+s[0],A=+s[1];return 'https://everyayah.com/data/'+REC+'/'+p3(S)+p3(A)+'.mp3'}
+function evUrl(k){var s=k.split(':'),S=+s[0],A=+s[1];return 'https://everyayah.com/data/Husary_64kbps/'+p3(S)+p3(A)+'.mp3'}
+var PP={};
+function prefetchV(v){ if(!v) return; var k=v.k||v; var u=evUrl(k); if(PP[u]) return; try{ var a=new Audio(); a.preload='auto'; a.src=u; PP[u]=a }catch(e){} var ks=Object.keys(PP); if(ks.length>10){ try{ PP[ks[0]].src='' }catch(e){}; delete PP[ks[0]] } }
 
 function loadVerses(h){
   var key='v2.'+h, cached=localStorage.getItem(key);
@@ -308,7 +327,7 @@ function partByKey(k){ if(!k) return null; for(var i=0;i<parts.length;i++){ if(p
 function setBar(){
   if(cur<0){document.getElementById('tbTitle').textContent='جدول الراسخات';document.getElementById('tbTime').textContent='⏱ '+mmss(LIMIT);return}
   var p=parts[cur], v=timerVal(p);
-  document.getElementById('tbTitle').textContent=p.name+' · حزب '+ar(p.hizb);
+  document.getElementById('tbTitle').textContent=p.name+' · '+labelOf(p);
   document.getElementById('tbTime').textContent= v>0 ? '⏱ '+mmss(v) : 'خلص الوقت';
 }
 
@@ -391,20 +410,21 @@ function playVerse(i){
   }
   var vv=verses[idx], vk=(vv&&vv.k)?vv.k:vv;
   fellBack=false;
-  var remote=iaUrl(vk,(vv&&vv.j)?vv.j:1);
+  var remote=evUrl(vk);
   cachedUrl(remote).then(function(src){
     if(audio.dataset.blob){ try{ URL.revokeObjectURL(audio.dataset.blob) }catch(e){} }
     audio.dataset.blob = (src===remote) ? '' : src;
     audio.src=src; audio.playbackRate=speed;
     var pr=audio.play();
     if(pr&&pr.catch) pr.catch(function(){ playing=false; syncBtn() });
+    prefetchV(verses[idx+1]); prefetchV(verses[idx+2]);
   });
 }
 var fellBack=false;
 audio.addEventListener('error',function(){
   if(!verses.length) return;
   var vv=verses[idx], vk=(vv&&vv.k)?vv.k:vv;
-  if(!fellBack){ fellBack=true; audio.src=fbUrl(vk); audio.playbackRate=speed; var q=audio.play(); if(q&&q.catch)q.catch(function(){}); }
+  if(!fellBack){ fellBack=true; audio.src=iaUrl(vk,(vv&&vv.j)?vv.j:1); audio.playbackRate=speed; var q=audio.play(); if(q&&q.catch)q.catch(function(){}); }
 });
 audio.addEventListener('ended',function(){
   if(repLeft>1){ repLeft--; chainOn(); playVerse(idx); return }
@@ -456,6 +476,16 @@ function startPart(i,playNow){
   verses=[]; idx=0; repLeft=rep;
   document.querySelectorAll('.part').forEach(function(el,j){ el.classList.toggle('on',j===i) });
   setBar(); renderParts();
+  if(p.juz){
+    single=false; audio.dataset.src='';
+    var jh=juzHizbs(p.juz);
+    Promise.all([loadVerses(jh[0]),loadVerses(jh[1])]).then(function(a){
+      verses=(a[0]||[]).concat(a[1]||[]); idx=0;
+      if(playNow){ playing=true; playVerse(0) } else { audio.pause(); playing=false; syncBtn() }
+    }).catch(function(){ toast('مش قادر أجيب آيات الجزء — محتاج نت') });
+    if(!playNow){ audio.pause(); playing=false; syncBtn(); freeze(); stopTick() }
+    return;
+  }
   hosted(p.hizb).then(function(m){
     if(m && m.verses && m.verses.length){
       single=true; verses=m.verses; singleSrc=MEDIA+('a'+p.hizb+'.m4a');
@@ -477,7 +507,7 @@ function renderParts(){
     var lv=timerVal(p), run=(tmKey===p.key&&tick)?' run':'';
     if(run) d.classList.add('timing');
     d.innerHTML='<div class="ptop"><span class="pnum">'+ar(i+1)+'</span><span class="pname">'+p.name+'</span></div>'+
-      '<div class="phizb">حزب '+ar(p.hizb)+'</div>'+
+      '<div class="phizb">'+labelOf(p)+'</div>'+
       '<div class="pacts">'+
       '<button class="img" title="صفحات الحزب">📖</button>'+
       '<button class="aud" title="تشغيل">'+((cur===i&&playing)?'⏸':'▶')+'</button>'+
@@ -553,7 +583,7 @@ function restartPart(i){ startTimer(i); }
 function cachePages(p){
   (async function(){
     try{
-      var c=await mcache(), pgs=pagesOf(p.hizb);
+      var c=await mcache(), pgs=pagesOfPart(p);
       for(var i=0;i<pgs.length;i++){
         var u=pageSrc(pgs[i],p.hizb);
         if(await c.match(u)) continue;
@@ -566,7 +596,7 @@ function cachePages(p){
 function openImages(p){
   var ov=document.getElementById('imgov'); ov.innerHTML='';
   cachePages(p);
-  pagesOf(p.hizb).forEach(function(pg){
+  pagesOfPart(p).forEach(function(pg){
     var im=document.createElement('img'); im.loading='lazy'; im.alt='صفحة '+ar(pg);
     var src=pageSrc(pg,p.hizb); im.src=src;
     cachedUrl(src).then(function(u){ if(u!==src) im.src=u });
@@ -611,14 +641,14 @@ function bgCache(p){
     try{
       var urls=await mediaUrls(p); if(!urls.length) return;
       if(audioOnly()) urls=urls.filter(function(u){ return u.indexOf('.webp')<0 && u.indexOf('.svg')<0 });
-      localStorage.setItem('urls.'+p.hizb, JSON.stringify(urls));
+      hizbsOf(p).forEach(function(h){ localStorage.setItem('urls.'+h, JSON.stringify(urls)) });
       var c=await mcache(), done=0, total=urls.length;
       for(var i=0;i<total;i++){
         if(await c.match(urls[i])){ done++; continue }
         try{ var r=await fetch(urls[i],{mode:'cors'}); if(r.ok){ await c.put(urls[i], r) } }catch(e){}
         done++; chip(p,'⬇ '+ar(Math.round(done*100/total))+'٪');
       }
-      localStorage.setItem('off.'+p.hizb,'1'); renderParts(); updateCacheLine();
+      hizbsOf(p).forEach(function(h){ localStorage.setItem('off.'+h,'1') }); renderParts(); updateCacheLine();
     }catch(e){}
     finally{ bgBusy[p.hizb]=0 }
   })();
@@ -635,7 +665,7 @@ function ensurePart(p,label){
           if(!urls.length) throw new Error('verses');
           if(audioOnly()) urls=urls.filter(function(u){ return u.indexOf('.webp')<0 && u.indexOf('.svg')<0 });
           var c=await mcache();
-          localStorage.setItem('urls.'+p.hizb, JSON.stringify(urls));
+          hizbsOf(p).forEach(function(h){ localStorage.setItem('urls.'+h, JSON.stringify(urls)) });
           var total=urls.length, done=0;
           for(var i=0;i<urls.length;i++){
             if(dlAbort) throw new Error('cancel');
@@ -655,7 +685,7 @@ function ensurePart(p,label){
             done++;
             dlUI(true,null,'اتنزّل '+ar(done)+' من '+ar(total),Math.round(done*100/total));
           }
-          localStorage.setItem('off.'+p.hizb,'1');
+          hizbsOf(p).forEach(function(h){ localStorage.setItem('off.'+h,'1') });
           dlUI(false); renderParts(); res();
         }catch(e){
           var msg = (e&&e.message==='cancel') ? 'اتلغى التنزيل. اللي اتنزّل اتخزن.' :
@@ -749,12 +779,18 @@ var DAYAR={sat:'السبت',sun:'الأحد',mon:'الاثنين',tue:'الثل�
 
 var TODAYK='sat', CURK='sat';
 function hv(x){ if(!x) return null; if(typeof x==='number') return x; if(x.value!=null) return +x.value; return null }
+function unitOf(x){ return (x && typeof x==='object' && x.unit) ? x.unit : 'hizb' }
+function partOf(key,name,x){
+  var v=hv(x); if(v==null) return null;
+  if(unitOf(x)==='juz') return {key:key,name:name,juz:v,hizb:2*v-1};
+  return {key:key,name:name,hizb:v};
+}
 function showDay(k,push){
   var d=(plan&&plan.days[k])||{}, list=[];
   var H=hv(d.hifz), Q=hv(d.qareeb), B=hv(d.baaeed);
-  if(H!=null) list.push({key:k+'.hifz',name:'الحفظ الجديد',hizb:H});
-  if(Q!=null) list.push({key:k+'.qareeb',name:'حزب القريب',hizb:Q});
-  if(B!=null) list.push({key:k+'.baaeed',name:'حزب البعيد',hizb:B});
+  var pa=partOf(k+'.hifz','الحفظ الجديد',d.hifz); if(pa) list.push(pa);
+  var pb=partOf(k+'.qareeb','حزب القريب',d.qareeb); if(pb) list.push(pb);
+  var pc=partOf(k+'.baaeed',(unitOf(d.baaeed)==='juz'?'المراجعة البعيد':'حزب البعيد'),d.baaeed); if(pc) list.push(pc);
   saveLeft(); freeze(); stopTick(); parts=list; cur=-1; verses=[]; audio.pause(); playing=false; syncBtn(); left=900; tmDeadline=0; tmKey=null
   var t=new Date(), ex='';
   if(k===TODAYK) ex=' · '+ar(t.getDate())+'/'+ar(t.getMonth()+1);
@@ -779,8 +815,9 @@ fetch('plan.json?cb='+Date.now()).then(function(r){return r.json()}).then(functi
 });
 
 function dayHizbs(dk){
-  var dd=(plan&&plan.days[dk])||{};
-  return [hv(dd.hifz),hv(dd.qareeb),hv(dd.baaeed)];
+  var out=[];
+  partsOfDay(dk).forEach(function(p){ hizbsOf(p).forEach(function(h){ if(out.indexOf(h)<0) out.push(h) }) });
+  return out;
 }
 function dayHasAny(dk){
   return dayHizbs(dk).some(function(h){ return h!=null && (localStorage.getItem('off.'+h)==='1' || !!localStorage.getItem('urls.'+h)) });
@@ -822,7 +859,8 @@ function renderWeek(){
       var vals={hifz:h,qareeb:q,baaeed:b};
       ['hifz','qareeb','baaeed'].forEach(function(kk){
         var v=vals[kk], td=document.createElement('td');
-        td.textContent = (v!=null) ? 'حزب '+ar(v) : '—';
+        var uu=unitOf(dd[kk]);
+        td.textContent = (v!=null) ? ((uu==='juz')?'جزء ':'حزب ')+ar(v) : '—';
         if(v!=null){ td.className='cell'; td.onclick=function(ev){ ev.stopPropagation(); openPart(dk,kk) } }
         tr.appendChild(td);
       });
@@ -839,8 +877,8 @@ function toast(msg){
 }
 function partsOfDay(dk){
   var dd=(plan&&plan.days[dk])||{}, out=[];
-  [['hifz','الحفظ الجديد'],['qareeb','حزب القريب'],['baaeed','حزب البعيد']].forEach(function(x){
-    var v=hv(dd[x[0]]); if(v!=null) out.push({key:dk+'.'+x[0],name:x[1],hizb:v});
+  [['hifz','الحفظ الجديد'],['qareeb','حزب القريب'],['baaeed','المراجعة البعيد']].forEach(function(x){
+    var pp=partOf(dk+'.'+x[0],x[1],dd[x[0]]); if(pp) out.push(pp);
   });
   return out;
 }
