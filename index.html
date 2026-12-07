@@ -15,7 +15,7 @@ if(!A.getItem('hizbLang'))A.setItem('hizbLang','ar');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6c93a">
-<meta name="build" content="b21">
+<meta name="build" content="b22">
 <link rel="manifest" href="manifest.webmanifest">
 <title>جدول الراسخات</title>
 <style>
@@ -123,6 +123,9 @@ body.imgopen #imgov{padding-top:calc(var(--barh,80px) + 8px)}
 body.hasupd{padding-bottom:96px}
 #upd.on{display:flex}
 #upd button{background:var(--teal);color:#fff;font-size:16px;font-weight:900;border-radius:16px;padding:14px 22px;box-shadow:0 8px 22px rgba(0,0,0,.25);max-width:94vw}
+#updtop{display:none;background:var(--teal);border:2px solid var(--teal);color:#fff;border-radius:999px;font-family:inherit;font-weight:900;font-size:12px;line-height:1;padding:8px 10px;cursor:pointer;white-space:nowrap;flex:0 0 auto;animation:updp 1.6s infinite}
+#updtop.on{display:inline-block}
+@keyframes updp{0%,100%{box-shadow:0 0 0 0 rgba(45,179,154,.55)}50%{box-shadow:0 0 0 7px rgba(45,179,154,0)}}
 #conf{position:fixed;inset:0;z-index:92;background:rgba(42,34,51,.55);display:none;align-items:center;justify-content:center;padding:20px}
 #conf.open{display:flex}
 .cfbox{background:#fff;border-radius:24px;padding:22px 18px;max-width:420px;width:100%;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.25)}
@@ -184,6 +187,7 @@ body.hasupd{padding-bottom:96px}
   <div class="tbrow">
     <button class="pill" id="back">رجوع</button>
     <div id="tbTitle">جدول الراسخات</div>
+    <button id="updtop" type="button" title="فيه تحديث جديد — اضغطي للتحديث">⟳ تحديث</button>
     <button id="barToggle" title="اطوي الشريط">▲</button>
   </div>
   <div class="ctl">
@@ -989,7 +993,12 @@ async function doDeleteDay(dk){
   toast(msg);
 }
 
-function showUpd(){ var u=document.getElementById('upd'); if(u){ u.classList.add('on'); document.body.classList.add('hasupd') } }
+function showUpd(){ var u=document.getElementById('updtop'); if(u) u.classList.add('on') }
+function doUpd(){
+  try{ sessionStorage.setItem('swreload','1') }catch(e){}
+  try{ navigator.serviceWorker.getRegistration().then(function(r){ try{ if(r&&r.waiting) r.waiting.postMessage('skip') }catch(e){} setTimeout(function(){location.reload()},300) }).catch(function(){ location.reload() }); }catch(e){ location.reload() }
+}
+(function(){ var t=document.getElementById('updtop'); if(t) t.onclick=doUpd })();
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){
     try{ reg.update() }catch(e){}
