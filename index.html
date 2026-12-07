@@ -64,6 +64,13 @@ h1.day{font-size:21px;margin:8px 0 4px;color:var(--pur);font-weight:900}
 @keyframes tpulse{0%,100%{box-shadow:0 0 0 0 rgba(90,43,140,.45)}50%{box-shadow:0 0 0 7px rgba(90,43,140,0)}}
 .part.timing{border-color:var(--teal);box-shadow:0 0 0 3px rgba(45,179,154,.35),0 6px 16px rgba(45,179,154,.22)}
 .part.timing .pnum{background:var(--pur)}
+.tickbtn{width:26px;height:26px;border-radius:8px;border:2px solid #e6d9c6;background:#fff;color:#b9a37c;font-size:14px;font-weight:900;line-height:1;padding:0;font-family:inherit;cursor:pointer}
+.tickbtn.on{background:var(--teal);border-color:var(--teal);color:#fff}
+td.cell.done{background:#f1fbf8}
+#thuTm{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;border-radius:12px;border:2px solid var(--pink);background:#fff;color:var(--pur);font-family:inherit;font-weight:900;font-size:16px;font-variant-numeric:tabular-nums;cursor:pointer}
+#thuTm.run{background:var(--pur);border-color:var(--pur);color:#fff}
+#thuTm .tk{font-size:13px;font-weight:800;background:#fffdf4;border:2px solid var(--gold);color:#8a6d00;border-radius:999px;padding:1px 8px}
+#thuTm.run .tk{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.5);color:#fff}
 .ptime{font-size:12.5px;font-weight:900;color:var(--pur);font-variant-numeric:tabular-nums;background:#fff;border:2px solid var(--pink);border-radius:10px;padding:0 3px;font-family:inherit;cursor:pointer;min-height:38px;white-space:nowrap;flex:1.5 1 0}
 .ptime .tval{letter-spacing:0}
 .ptime.done{color:var(--mute);border-color:#e7dbe3}
@@ -784,7 +791,7 @@ fetch('plan.json?cb='+Date.now()).then(function(r){return r.json()}).then(functi
   var k=map[t.getDay()], d=j.days[k]||{};
   TODAYK=k; try{ history.replaceState({day:k},'','#'+k) }catch(e){}
   showDay(k,false);
-  renderWeek(); updateCacheLine(); applyBar();
+  thuLoad(); renderWeek(); updateCacheLine(); applyBar(); if(thuEnd) thuInt=setInterval(thuTick,500);
 }).catch(function(){
   document.getElementById('daySub').textContent='تعذّر تحميل خطة الأسبوع (plan.json)';
 });
@@ -811,13 +818,54 @@ async function updateCacheLine(){
     el.textContent = tot ? ('المخزّن على الجهاز: '+(tot/1048576).toFixed(1)+' ميجا') : 'مفيش حاجة متخزّنة على الجهاز';
   }catch(e){}
 }
+function todayStamp(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function tickKey(dk,kk){return 'tick.'+todayStamp()+'.'+dk+'.'+kk}
+function isTicked(dk,kk){try{return localStorage.getItem(tickKey(dk,kk))==='1'}catch(e){return false}}
+function toggleTick(dk,kk){try{ if(isTicked(dk,kk)) localStorage.removeItem(tickKey(dk,kk)); else localStorage.setItem(tickKey(dk,kk),'1') }catch(e){}}
+var THUDUR=30*60, thuEnd=0, thuLeft=THUDUR, thuTicks=0, thuInt=null;
+function thuLoad(){
+  try{ var j=JSON.parse(localStorage.getItem('thu.timer')||'null');
+    if(j && j.day===todayStamp()){ thuTicks=j.ticks||0; thuEnd=j.end||0; thuLeft=(j.left!=null?j.left:THUDUR) }
+    else { thuTicks=0; thuEnd=0; thuLeft=THUDUR }
+  }catch(e){ thuTicks=0; thuEnd=0; thuLeft=THUDUR }
+}
+function thuSave(){ try{ localStorage.setItem('thu.timer', JSON.stringify({day:todayStamp(),ticks:thuTicks,end:thuEnd,left:thuLeft})) }catch(e){} }
+function thuTick(){
+  var b=document.getElementById('thuTm'); if(!b) return;
+  var left=thuEnd?Math.max(0,Math.ceil((thuEnd-Date.now())/1000)):thuLeft;
+  var t=b.querySelector('.tm'); if(t) t.textContent=mmss(left);
+  var k=b.querySelector('.tk'); if(k) k.textContent='✓ '+thuTicks;
+  b.classList.toggle('run', !!thuEnd);
+  if(thuEnd && left<=0){
+    thuEnd=0; thuLeft=THUDUR;
+    if(thuTicks<10) thuTicks++;
+    thuSave(); thuTick();
+    try{ if(navigator.vibrate) navigator.vibrate(120) }catch(e){}
+  }
+}
+function thuToggle(){
+  if(thuEnd){ thuLeft=Math.max(0,Math.ceil((thuEnd-Date.now())/1000)); thuEnd=0 }
+  else { if(thuTicks>=10) return; if(thuLeft<=0||thuLeft>=THUDUR) thuLeft=THUDUR; thuEnd=Date.now()+thuLeft*1000 }
+  thuSave(); thuTick();
+  if(thuEnd && !thuInt) thuInt=setInterval(thuTick,500);
+}
 function renderWeek(){
   var tb=document.querySelector('#wk tbody'); if(!tb||!plan) return; tb.innerHTML='';
   DAYKEYS.forEach(function(dk){
     var dd=plan.days[dk]||{}, tr=document.createElement('tr');
     var h=hv(dd.hifz), q=hv(dd.qareeb), b=hv(dd.baaeed);
-    if(h==null && q==null && b==null){ tr.className='rest';
-      tr.innerHTML='<td>'+DAYAR[dk]+'</td><td colspan="3">'+(dd.special||'—')+'</td>';
+    if(h==null && q==null && b==null){
+      if(dk==='thu'){
+        var dt0=document.createElement('td'); dt0.textContent=DAYAR[dk]; tr.appendChild(dt0);
+        var td1=document.createElement('td'); td1.colSpan=3;
+        var tb0=document.createElement('button'); tb0.id='thuTm'; tb0.type='button';
+        tb0.innerHTML='<span class="tm">'+mmss(thuLeft)+'</span><span class="tk">✓ '+thuTicks+'</span>';
+        tb0.onclick=function(ev){ ev.stopPropagation(); thuToggle() };
+        td1.appendChild(tb0); tr.appendChild(td1);
+      } else {
+        tr.className='rest';
+        tr.innerHTML='<td>'+DAYAR[dk]+'</td><td colspan="3">'+(dd.special||'—')+'</td>';
+      }
     } else {
       var dt=document.createElement('td');
       dt.innerHTML='<div>'+DAYAR[dk]+'</div>';
@@ -835,8 +883,16 @@ function renderWeek(){
       ['hifz','qareeb','baaeed'].forEach(function(kk){
         var v=vals[kk], td=document.createElement('td');
         var uu=unitOf(dd[kk]);
-        td.textContent = (v!=null) ? ((uu==='juz')?'جزء ':'حزب ')+ar(v) : '—';
-        if(v!=null){ td.className='cell'; td.onclick=function(ev){ ev.stopPropagation(); openPart(dk,kk) } }
+        if(v!=null){
+          td.className='cell';
+          var lab=document.createElement('span'); lab.textContent=((uu==='juz')?'جزء ':'حزب ')+ar(v);
+          var tk=document.createElement('button'); tk.type='button'; tk.className='tickbtn'+(isTicked(dk,kk)?' on':'');
+          tk.textContent='✓'; tk.title='تم';
+          tk.onclick=function(ev){ ev.stopPropagation(); toggleTick(dk,kk); tk.classList.toggle('on'); td.classList.toggle('done', tk.classList.contains('on')) };
+          if(isTicked(dk,kk)) td.classList.add('done');
+          td.appendChild(lab); td.appendChild(tk);
+          td.onclick=function(ev){ ev.stopPropagation(); openPart(dk,kk) };
+        } else { td.textContent='—' }
         tr.appendChild(td);
       });
     }
