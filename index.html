@@ -419,6 +419,7 @@ function playAll(){
 audio.addEventListener('timeupdate',function(){
   if(!seeking) updSeek();
   if(!single || cur<0) return;
+  syncPages();
   var nx=verses[idx+1];
   if(nx && audio.currentTime >= (nx.t-0.25)){ idx++; }
 });
@@ -453,7 +454,7 @@ function startPart(i,playNow){
         single=true; verses=ms[0].verses; singleSrc=MEDIA+('a'+jh[0]+'.m4a');
         idx=startIdx(verses,jh[0]);
         if(audio.dataset.src && audio.dataset.src!==singleSrc){ audio.dataset.src='' }
-        if(playNow){ playing=true; playVerse(idx) } else { audio.pause(); playing=false; syncBtn() }
+        if(playNow){ playing=true; playVerse(idx); followPage=0; openImages(p) } else { audio.pause(); playing=false; syncBtn() }
         return;
       }
       single=false; audio.dataset.src='';
@@ -565,7 +566,7 @@ function openImages(p){
   var ov=document.getElementById('imgov'); ov.innerHTML='';
   cachePages(p);
   pagesOfPart(p).forEach(function(pg){
-    var im=document.createElement('img'); im.loading='lazy'; im.alt='صفحة '+ar(pg);
+    var im=document.createElement('img'); im.loading='lazy'; im.setAttribute('data-p',String(pg)); im.alt='صفحة '+ar(pg);
     var src=pageSrc(pg,p.hizb); im.src=src;
     cachedUrl(src).then(function(u){ if(u!==src) im.src=u });
     im.onerror=function(){ if(this.src.indexOf('.webp')>-1){ this.onerror=null; this.src=imgUrl(pg) } };
@@ -577,6 +578,15 @@ function openImages(p){
   try{ history.pushState({day:imgDay,img:1},'','#'+imgDay) }catch(e){}
 }
 var imgDay=null;
+var followPage=0;
+function syncPages(){
+  if(!document.getElementById('imgov').classList.contains('open')) return;
+  var v=verses[idx]; var pg=v && v.p;
+  if(!pg || pg===followPage) return;
+  followPage=pg;
+  var im=document.querySelector('#imgov img[data-p="'+pg+'"]');
+  if(im){ try{ im.scrollIntoView({block:'start',behavior:'smooth'}) }catch(e){ window.scrollTo(0,im.offsetTop) } }
+}
 function closeImgNow(){
   var ov=document.getElementById('imgov'); ov.classList.remove('open'); document.body.classList.remove('imgopen');
   document.getElementById('imgClose').hidden=true; ov.scrollTop=0;
