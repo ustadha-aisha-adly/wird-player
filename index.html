@@ -172,7 +172,6 @@ body.hasupd{padding-bottom:96px}
   <div class="tbrow">
     <button class="pill" id="back">رجوع</button>
     <div id="tbTitle">جدول الراسخات</div>
-    <button id="tbTime" title="ابدأ ١٥ دقيقة">⏱ ١٥:٠٠</button>
     <button id="barToggle" title="اطوي الشريط">▲</button>
   </div>
   <div class="ctl">
@@ -243,7 +242,7 @@ var TMP='wtm2.';
 (function(){ try{ for(var i=localStorage.length-1;i>=0;i--){ var k=localStorage.key(i); if(!k) continue;
   var bare=k.replace(/^wardy\./,'');
   if(bare.indexOf('tm.')===0 || bare.indexOf('wtm.')===0) localStorage.removeItem(bare) } }catch(e){} })();
-var cyclesLeft=1, seqOn=false, seqPos=0, seqCycles=1, seqLeft=1, single=false, singleSrc='';
+var cyclesLeft=1, seqOn=false, seqPos=0, seqCycles=1, seqLeft=1, single=false, singleSrc='', segs=[], segIdx=0;
 
 function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
 function p3(n){n=String(n);while(n.length<3)n='0'+n;return n}
@@ -325,43 +324,22 @@ function loadVerses(h){
 function timerVal(p){ return (tmKey && p && p.key===tmKey) ? left : leftOf(p) }
 function partByKey(k){ if(!k) return null; for(var i=0;i<parts.length;i++){ if(parts[i].key===k) return parts[i] } return null }
 function setBar(){
-  if(cur<0){document.getElementById('tbTitle').textContent='جدول الراسخات';document.getElementById('tbTime').textContent='⏱ '+mmss(LIMIT);return}
+  if(cur<0){document.getElementById('tbTitle').textContent='جدول الراسخات';return}
   var p=parts[cur], v=timerVal(p);
   document.getElementById('tbTitle').textContent=p.name+' · '+labelOf(p);
-  document.getElementById('tbTime').textContent= v>0 ? '⏱ '+mmss(v) : 'خلص الوقت';
+
 }
 
 function stopTick(){ if(tick){ clearInterval(tick); tick=null } }
 function chainOn(){ chainGuard=Date.now()+5000 }
 function saveLeft(){ var p=partByKey(tmKey); if(!p) return; try{ localStorage.setItem(TMP+p.key, String(Math.max(0,Math.min(LIMIT,left)))) }catch(e){} }
 /* العد من وقت بداية حقيقي: deadline = Date.now() + فاضل×1000 — مفيش عد طالع أبدًا */
-function armTimer(){ if(!tmDeadline && left>0) tmDeadline=Date.now()+left*1000 }
+function armTimer(){ /* التايمرات اتشالت من التطبيق ده */ }
 function freeze(){
   if(tmDeadline){ left=Math.max(0,Math.min(LIMIT,Math.ceil((tmDeadline-Date.now())/1000))); tmDeadline=0; saveLeft(); setBar(); updateTimes() }
 }
-function paintTimer(){
-  if(!tmDeadline){ stopTick(); return }
-  var ms=tmDeadline-Date.now();
-  if(!(ms>0)){                       /* وصل صفر أو عدّى: نقفل ونمسح المؤقّت */
-    left=0; tmDeadline=0; stopTick(); saveLeft();
-    try{ audio.pause() }catch(e){}
-    playing=false; pausedByTimer=true; syncBtn(); setBar(); updateTimes(); renderParts();
-    toast('خلص الوقت — دوسي على الساعة تبدأ ١٥ دقيقة من الأول');
-    return;
-  }
-  var nl=Math.ceil(ms/1000);
-  if(!(nl>=0)) nl=0;
-  if(nl>LIMIT) nl=LIMIT;
-  if(nl!==left){ left=nl; saveLeft(); setBar(); updateTimes() }
-}
-function tickStart(){
-  if(tick) return;
-  if(!playing) return;
-  armTimer();
-  if(left<=0) return;
-  tick=setInterval(paintTimer,250);
-  paintTimer();
-}
+function paintTimer(){}
+function tickStart(){}
 /* عدّاد واحد بس: أي جزء جديد ياخد العدّاد، وقيمة اللي قبله تتقفل زي ما هي */
 function activeTo(i){
   var p=parts[i]; if(!p) return null;
@@ -372,27 +350,11 @@ function activeTo(i){
   return p;
 }
 /* دوسة الساعة = تصفير فوري لـ١٥:٠٠ وعدّ تنازلي من الأول، حتى لو كان شغال */
-function startTimer(i){
-  var p=parts[i]; if(!p) return;
-  var isCur=(cur>=0 && parts[cur] && parts[cur].key===p.key);
-  /* ١) الحالة الجديدة الأول — قبل أي قراءة أو تشغيل: ٩٠٠ ثانية من دلوقتي */
-  stopTick();
-  if(tmKey && tmKey!==p.key) saveLeft();   /* قيمة الجزء القديم تتقفل زي ما هي */
-  tmKey=p.key; left=LIMIT; tmDeadline=0; pausedByTimer=false;
-  saveLeft(); renderParts(); setBar(); updateTimes();   /* الشاشة تبقى ١٥:٠٠ فورًا */
-  /* ٢) بعدين الصوت */
-  if(isCur && audio.src){
-    var pr=audio.play(); if(pr&&pr.catch) pr.catch(function(){ playing=false; syncBtn() });
-  } else {
-    startPart(i,true);
-  }
-  if(playing && isCur) tickStart();
-  toast('١٥:٠٠ — بدأ العد من الأول');
-}
+function startTimer(i){ if(i>=0&&parts[i]) startPart(i,true); }
 function partRep(p){ var v=localStorage.getItem('rep.'+p.key); var n=v?+v:1; return (isNaN(n)||n<1)?1:n }
 function setPartRep(p,n){ localStorage.setItem('rep.'+p.key, String(n)); if(cur>=0 && parts[cur].key===p.key) cyclesLeft=Math.max(cyclesLeft,1) }
 function wirdRep(){ var v=localStorage.getItem('repall'); var n=v?+v:1; return (isNaN(n)||n<1)?1:n }
-function leftOf(p){ var v=null; try{ v=localStorage.getItem(TMP+p.key) }catch(e){} if(v===null) return LIMIT; var n=+v; if(isNaN(n)||n<0) return 0; return Math.min(LIMIT,n) }
+function leftOf(p){ return LIMIT }
 
 function playVerse(i){
   if(!verses.length) return;
@@ -426,10 +388,17 @@ audio.addEventListener('error',function(){
   var vv=verses[idx], vk=(vv&&vv.k)?vv.k:vv;
   if(!fellBack){ fellBack=true; audio.src=iaUrl(vk,(vv&&vv.j)?vv.j:1); audio.playbackRate=speed; var q=audio.play(); if(q&&q.catch)q.catch(function(){}); }
 });
+function loadSeg(play){
+  var sg=segs[segIdx]; if(!sg) return;
+  verses=sg.m.verses; singleSrc=MEDIA+('a'+sg.h+'.m4a'); idx=0;
+  audio.dataset.src='';
+  if(play){ playing=true; playVerse(0) }
+}
 audio.addEventListener('ended',function(){
+  if(single && segs.length && segIdx+1<segs.length){ segIdx++; chainOn(); loadSeg(true); return }
   if(repLeft>1){ repLeft--; chainOn(); playVerse(idx); return }
   if(idx+1<verses.length){ repLeft=rep; chainOn(); playVerse(idx+1); return }
-  if(cyclesLeft>1){ cyclesLeft--; repLeft=rep; chainOn(); playVerse(0); return }
+  if(cyclesLeft>1){ cyclesLeft--; repLeft=rep; chainOn(); if(single&&segs.length>1){ segIdx=0; loadSeg(true); return } playVerse(0); return }
   if(seqOn && seqNext()){ chainOn(); return }
   playing=false; seqOn=false; syncBtn(); stopTick(); updateTimes();
 });
@@ -471,18 +440,28 @@ function syncBtn(){ document.getElementById('play').textContent = playing?'⏸ �
 
 function startPart(i,playNow){
   cur=i; var p=parts[i];
-  if(tmKey!==p.key) activeTo(i);   /* جزء جديد ياخد العدّاد؛ نفس الجزء بيسيب قيمته زي ما هي */
   cyclesLeft = seqOn ? 1 : partRep(p);
   verses=[]; idx=0; repLeft=rep;
   document.querySelectorAll('.part').forEach(function(el,j){ el.classList.toggle('on',j===i) });
   setBar(); renderParts();
+  segs=[]; segIdx=0;
   if(p.juz){
-    single=false; audio.dataset.src='';
     var jh=juzHizbs(p.juz);
-    Promise.all([loadVerses(jh[0]),loadVerses(jh[1])]).then(function(a){
-      verses=(a[0]||[]).concat(a[1]||[]); idx=0;
-      if(playNow){ playing=true; playVerse(0) } else { audio.pause(); playing=false; syncBtn() }
-    }).catch(function(){ toast('مش قادر أجيب آيات الجزء — محتاج نت') });
+    Promise.all([hosted(jh[0]),hosted(jh[1])]).then(function(ms){
+      if(ms[0]&&ms[0].verses&&ms[0].verses.length&&ms[1]&&ms[1].verses&&ms[1].verses.length){
+        segs=[{h:jh[0],m:ms[0]},{h:jh[1],m:ms[1]}]; segIdx=0;
+        single=true; verses=ms[0].verses; singleSrc=MEDIA+('a'+jh[0]+'.m4a');
+        idx=startIdx(verses,jh[0]);
+        if(audio.dataset.src && audio.dataset.src!==singleSrc){ audio.dataset.src='' }
+        if(playNow){ playing=true; playVerse(idx) } else { audio.pause(); playing=false; syncBtn() }
+        return;
+      }
+      single=false; audio.dataset.src='';
+      Promise.all([loadVerses(jh[0]),loadVerses(jh[1])]).then(function(a){
+        verses=(a[0]||[]).concat(a[1]||[]); idx=0;
+        if(playNow){ playing=true; playVerse(0) } else { audio.pause(); playing=false; syncBtn() }
+      }).catch(function(){ toast('مش قادر أجيب آيات الجزء — محتاج نت') });
+    }).catch(function(){ toast('مش قادر أجهّز الجزء — محتاج نت') });
     if(!playNow){ audio.pause(); playing=false; syncBtn(); freeze(); stopTick() }
     return;
   }
@@ -504,14 +483,11 @@ function renderParts(){
   var box=document.getElementById('parts'); box.innerHTML='';
   parts.forEach(function(p,i){
     var d=document.createElement('div'); d.className='part'+(i===cur?' on':'');
-    var lv=timerVal(p), run=(tmKey===p.key&&tick)?' run':'';
-    if(run) d.classList.add('timing');
     d.innerHTML='<div class="ptop"><span class="pnum">'+ar(i+1)+'</span><span class="pname">'+p.name+'</span></div>'+
       '<div class="phizb">'+labelOf(p)+'</div>'+
       '<div class="pacts">'+
       '<button class="img" title="صفحات الحزب">📖</button>'+
       '<button class="aud" title="تشغيل">'+((cur===i&&playing)?'⏸':'▶')+'</button>'+
-      '<button class="ptime'+run+'" data-i="'+i+'" title="ابدأ ١٥ دقيقة"><span class="tico">⏱ </span><span class="tval">'+(lv>0?mmss(lv):'٠٠:٠٠')+'</span></button>'+
       '<button class="pspd" data-i="'+i+'" title="السرعة">'+spdLabel()+'</button>'+
       '<button class="prpt" data-i="'+i+'" title="التكرار">×'+ar(partRep(p))+'</button>'+
       '</div>';
@@ -520,7 +496,6 @@ function renderParts(){
     }
     d.querySelector('.aud').onclick=function(){ if(cur===i&&playing){ audio.pause(); return } startPart(i,true); bgCache(p); };
     var ag=d.querySelector('.again'); if(ag) ag.onclick=function(){ restartPart(i) };
-    d.querySelector('.ptime').onclick=function(){ restartPart(i) };
     d.querySelector('.pspd').onclick=function(){ cycleSpeed() };
     d.querySelector('.prpt').onclick=function(){ cycleRep(p) };
     d.querySelector('.img').onclick=function(){ openImages(p); bgCache(p) };
@@ -559,13 +534,6 @@ audio.addEventListener('loadedmetadata',updSeek);
 
 function updateTimes(){
   parts.forEach(function(p,i){
-    var el=document.querySelector('.ptime[data-i="'+i+'"]'); if(!el) return;
-    var lv=timerVal(p), run=!!(tmKey===p.key && tick);
-    var tv=el.querySelector('.tval'); if(tv) tv.textContent = (lv>0 ? mmss(lv) : '٠٠:٠٠');
-    el.classList.toggle('done', lv<=0);
-    el.classList.toggle('run', run);
-    var card=document.querySelectorAll('#parts .part')[i];
-    if(card) card.classList.toggle('timing', run);
     var au=document.querySelectorAll('#parts .aud')[i];
     if(au) au.textContent=(cur===i&&playing)?'⏸':'▶';
   });
@@ -578,7 +546,7 @@ function openPart(dk,kk){
   window.scrollTo({top:y,behavior:'smooth'});
   startPart(i,true); bgCache(parts[i]);
 }
-function restartPart(i){ startTimer(i); }
+function restartPart(i){ if(i>=0&&parts[i]) startPart(i,true); }
 
 function cachePages(p){
   (async function(){
@@ -742,9 +710,6 @@ document.getElementById('barToggle').onclick=function(){ barMini=!barMini; apply
 window.addEventListener('resize',barH);
 document.getElementById('pall').onclick=function(){ playAll() };
 document.getElementById('pallrep').onchange=function(){ localStorage.setItem('repall',this.value); if(seqOn) seqLeft=+this.value };
-document.getElementById('tbTime').onclick=function(){
-  if(cur<0){ if(parts.length) restartPart(0) } else { restartPart(cur) }
-};
 document.getElementById('prevDay').onclick=function(){ stepDay(-1) };
 document.getElementById('nextDay').onclick=function(){ stepDay(1) };
 document.getElementById('back').onclick=function(){
