@@ -6,22 +6,27 @@ Outputs media/h<NN>.mp3, media/h<NN>.m4a, media/h<NN>.json
 import os, sys, json, subprocess, tempfile, urllib.request, shutil
 
 RUBP = [1,5,7,9,11,14,17,19,22,24,27,29,32,34,37,39,42,44,46,49,51,54,56,59,62,64,67,69,72,74,77,79,82,84,87,89,92,94,97,100,102,104,106,109,112,114,117,119,121,124,126,129,132,134,137,140,142,144,146,148,151,154,156,158,162,164,167,170,173,175,177,179,182,184,187,189,192,194,196,199,201,204,206,209,212,214,217,219,222,224,226,228,231,233,236,238,242,244,247,249,252,254,256,259,262,264,267,270,272,275,277,280,282,284,287,289,292,295,297,299,302,304,306,309,312,315,317,319,322,324,326,329,332,334,336,339,342,344,347,350,352,354,356,359,362,364,367,369,371,374,377,379,382,384,386,389,392,394,396,399,402,404,407,410,413,415,418,420,422,425,426,429,431,433,436,439,442,444,446,449,451,454,456,459,462,464,467,469,472,474,477,479,482,484,486,488,491,493,496,499,502,505,507,510,513,515,517,519,522,524,526,529,531,534,536,539,542,544,547,550,553,554,558,560,562,564,566,569,572,575,577,579,582,585,587,589,591,594,596,600]
-EVERYAYAH = 'https://everyayah.com/data/Husary_64kbps/%s%s%s.mp3'
+EVERYAYAH = 'https://everyayah.com/data/Husary_64kbps/%s%s.mp3'
 API = 'https://api.quran.com/api/v4/verses/by_page/%d?per_page=60&fields=verse_key,juz_number'
 MEDIA = os.environ.get('MEDIA', 'media')
 
 def pages_of(h):
     return list(range(RUBP[4*(h-1)], RUBP[4*h]))
 
-def get(url, tries=3):
+UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36'
+
+def get(url, tries=4):
+    import time
     for i in range(tries):
         try:
-            with urllib.request.urlopen(url, timeout=60) as r:
+            req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': '*/*'})
+            with urllib.request.urlopen(req, timeout=60) as r:
                 return r.read()
         except Exception as e:
+            print('retry %d %s: %s' % (i+1, url[:70], e))
             if i == tries-1:
                 raise
-            import time; time.sleep(1.5*(i+1))
+            time.sleep(1.5*(i+1))
 
 def verses_of(h):
     out, seen = [], set()
@@ -46,8 +51,8 @@ def dur_of(path):
 
 def build(h):
     keys = verses_of(h)
-    if not keys:
-        print('hizb %d: no verses' % h); return None
+    if len(keys) < 10:
+        raise SystemExit('hizb %d: only %d verses found - aborting' % (h, len(keys)))
     tmp = tempfile.mkdtemp()
     parts, times, acc = [], [], 0.0
     for i, kp in enumerate(keys):
@@ -64,15 +69,16 @@ def build(h):
         times.append({'k': k, 't': round(acc, 2), 'p': page})
         acc += d
         parts.append(f)
-    if not parts:
-        print('hizb %d: no audio' % h); return None
+    if len(parts) < 10:
+        raise SystemExit('hizb %d: only %d audio files - aborting' % (h, len(parts)))
     lst = os.path.join(tmp, 'list.txt')
     with open(lst, 'w') as fh:
         for p in parts:
             fh.write("file '%s'\n" % p)
     mp3 = os.path.join(MEDIA, 'h%d.mp3' % h)
     m4a = os.path.join(MEDIA, 'a%d.m4a' % h)
-    subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','concat','-safe','0','-i',lst,'-c','copy',mp3], check=True)
+    subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','concat','-safe','0','-i',lst,
+                    '-c:a','libmp3lame','-b:a','64k','-ac','1','-ar','44100','-write_xing','0',mp3], check=True)
     subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',mp3,'-c:a','aac','-b:a','24k','-ac','1','-movflags','+faststart',m4a], check=True)
     meta = {'hizb': h, 'pages': pages_of(h), 'file': 'h%d.mp3' % h,
             'dur': round(dur_of(mp3), 2), 'verses': times}
