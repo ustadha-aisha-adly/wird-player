@@ -15,7 +15,7 @@ if(!A.getItem('hizbLang'))A.setItem('hizbLang','ar');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6c93a">
-<meta name="build" content="b20">
+<meta name="build" content="b21">
 <link rel="manifest" href="manifest.webmanifest">
 <title>جدول الراسخات</title>
 <style>
@@ -1016,6 +1016,23 @@ if('serviceWorker' in navigator){
     if(once || !navigator.serviceWorker.controller){ location.reload() }
   });
 }
+/* بادج التحديث: يقارن نسخة السيرفر (version.json) بالنسخة اللي مفتوحة عنده */
+(function(){
+  var mb=document.querySelector('meta[name="build"]'), MY=mb?mb.content:'';
+  if(!MY) return;
+  var busy=false, box=document.getElementById('upd');
+  function check(){
+    if(busy || !box || box.classList.contains('on')) return;
+    busy=true;
+    fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+      busy=false;
+      if(j && j.build && String(j.build)!==String(MY)) showUpd();
+    }).catch(function(){ busy=false });
+  }
+  setTimeout(check,8000);
+  setInterval(check,60000);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) check() });
+})();
 /* عدّاد فتحات التطبيق — رقم إجمالي بس، من غير أي بيانات شخصية */
 (function(){
   var el=document.getElementById('hits'); if(!el) return;
