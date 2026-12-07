@@ -26,17 +26,7 @@ jobs:
           HIZBS="$H" python3 .github/hizb_build.py
       - name: build page images
         run: |
-          P=$(python3 -c "
-import json,glob,os
-hs=[int(x) for x in open('.github/hizbs-request.txt').read().replace(' ','').replace('\n','').split(',') if x]
-pgs=[]
-for h in hs:
-    f='media/h%d.json'%h
-    if os.path.exists(f):
-        pgs+= json.load(open(f)).get('pages') or []
-pgs=sorted(set(pgs))
-print(','.join(str(p) for p in pgs))
-")
+          P=$(python3 .github/hizb_pages.py)
           echo "pages: $P"
           if [ -n "$P" ]; then FORCE=1 OUT_DIR=media PAGES="$P" python3 .github/pages_build.py; fi
       - name: commit
