@@ -15,7 +15,7 @@ if(!A.getItem('hizbLang'))A.setItem('hizbLang','ar');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6c93a">
-<meta name="build" content="b25">
+<meta name="build" content="b26">
 <link rel="manifest" href="manifest.webmanifest">
 <title>جدول الراسخات</title>
 <style>
@@ -1060,7 +1060,7 @@ if('serviceWorker' in navigator){
   var el=document.getElementById('hits'); if(!el) return;
   function cntWord(v){ v=+v||0; if(v===1) return 'مرة واحدة'; if(v===2) return 'مرتين'; if(v<=10) return ar(v)+' مرات'; return ar(v)+' مرة' }
   var seen=false; try{ seen=sessionStorage.getItem('hits.seen')==='1' }catch(e){}
-  var u='https://abacus.jasoncameron.dev/'+(seen?'get':'hit')+'/ustadha-aisha-adly/rasikhat-open-v1';
+  var u='https://abacus.jasoncameron.dev/'+(seen?'get':'hit')+'/ustadha-aisha-adly/rasikhat-visits';
   function paint(v){ el.textContent='اتفتح '+cntWord(v) }
   try{
     fetch(u,{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
