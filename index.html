@@ -15,7 +15,7 @@ if(!A.getItem('hizbLang'))A.setItem('hizbLang','ar');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6c93a">
-<meta name="build" content="b26">
+<meta name="build" content="b27">
 <link rel="manifest" href="manifest.webmanifest">
 <title>جدول الراسخات</title>
 <style>
@@ -67,11 +67,14 @@ h1.day{font-size:21px;margin:8px 0 4px;color:var(--pur);font-weight:900}
 .tickbtn{width:26px;height:26px;border-radius:8px;border:2px solid #e6d9c6;background:#fff;color:#b9a37c;font-size:14px;font-weight:900;line-height:1;padding:0;font-family:inherit;cursor:pointer}
 .tickbtn.on{background:var(--teal);border-color:var(--teal);color:#fff}
 td.cell.done{background:#f1fbf8}
-.thurow{display:flex;align-items:center;justify-content:center;gap:10px;padding:2px 0}
-#thuTm{width:56px;height:56px;min-height:0;flex:0 0 56px;border-radius:50%;border:2px solid var(--pink);background:#fdf1f7;color:#a3164f;font-family:inherit;font-size:22px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 0 #f6dbe9}
-#thuTm.run{background:#a3164f;border-color:#a3164f;color:#fff;box-shadow:0 3px 0 #7d0f3b}
-.thurow .tm{font-size:22px;font-weight:900;color:#a3164f;font-variant-numeric:tabular-nums}
-.thurow .tk{font-size:13px;font-weight:800;background:#fffdf4;border:2px solid var(--gold);color:#8a6d00;border-radius:999px;padding:1px 8px}
+.thurow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:3px 0}
+.thut{width:54px;height:54px;min-height:0;flex:0 0 54px;border-radius:50%;border:2px solid var(--pink);background:#fdf1f7;color:#a3164f;font-family:inherit;font-weight:900;font-size:12px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 0 #f6dbe9;font-variant-numeric:tabular-nums}
+.thut.run{background:#a3164f;border-color:#a3164f;color:#fff;box-shadow:0 3px 0 #7d0f3b}
+.thut.pause{border-style:dashed}
+.thut.done{background:#e8f8ee;border-color:#7ed4a1;color:#1f7a45;box-shadow:0 3px 0 #bfe6cf;font-size:22px}
+.thuact{width:40px;height:40px;min-height:0;flex:0 0 40px;border-radius:50%;border:2px solid #e6d9c6;background:#fff;color:var(--pur);font-family:inherit;font-size:17px;font-weight:900;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.thuact.add{border-color:var(--teal);color:var(--teal2);background:#e6f7f3}
+.thucap{flex:1 1 100%;text-align:center;font-size:12px;font-weight:900;color:#1f7a45;margin-top:1px}
 .tcnt{display:inline-block;font-size:11px;font-weight:900;color:#8a6d00;background:#fffdf4;border:2px solid #f0e0b8;border-radius:999px;padding:0 5px;margin-inline-start:3px;line-height:1.5}
 .tcnt.ok{background:#e8f8ee;border-color:#7ed4a1;color:#1f7a45}
 .ptime{font-size:12.5px;font-weight:900;color:var(--pur);font-variant-numeric:tabular-nums;background:#fff;border:2px solid var(--pink);border-radius:10px;padding:0 3px;font-family:inherit;cursor:pointer;min-height:38px;white-space:nowrap;flex:1.5 1 0}
@@ -812,7 +815,7 @@ fetch('plan.json?cb='+Date.now()).then(function(r){return r.json()}).then(functi
   var k=map[t.getDay()], d=j.days[k]||{};
   TODAYK=k; try{ history.replaceState({day:k},'','#'+k) }catch(e){}
   showDay(k,false);
-  thuLoad(); renderWeek(); updateCacheLine(); applyBar(); if(thuEnd) thuInt=setInterval(thuTick,500);
+  thuLoad(); renderWeek(); updateCacheLine(); applyBar(); if(thuTimers.some(function(t){return t.end})) thuInt=setInterval(thuTick,500);
 }).catch(function(){
   document.getElementById('daySub').textContent='تعذّر تحميل خطة الأسبوع (plan.json)';
 });
@@ -858,34 +861,71 @@ function cntBump(p,dd){
   if(ch){ ch.textContent=ar(n)+'/'+ar(hi); ch.className='tcnt'+(n>=lo?' ok':'') }
   if(was<lo && n>=lo) toast('خلصتي مدى '+p.name+' ✓');
 }
-var THUDUR=30*60, thuEnd=0, thuLeft=THUDUR, thuTicks=0, thuInt=null;
+var THUDUR=30*60, thuTimers=[], thuInt=null;
+function thuNewT(){ return {left:THUDUR,end:0,done:false} }
 function thuLoad(){
-  try{ var j=JSON.parse(localStorage.getItem('thu.timer')||'null');
-    if(j && j.day===todayStamp()){ thuTicks=j.ticks||0; thuEnd=j.end||0; thuLeft=(j.left!=null?j.left:THUDUR) }
-    else { thuTicks=0; thuEnd=0; thuLeft=THUDUR }
-  }catch(e){ thuTicks=0; thuEnd=0; thuLeft=THUDUR }
+  var ok=false;
+  try{ var j=JSON.parse(localStorage.getItem('thu.timers')||'null');
+    if(j && j.day===todayStamp() && j.list && j.list.length){
+      thuTimers=j.list.slice(0,10).map(function(t){ return {left:(t.left!=null?t.left:THUDUR), end:t.end||0, done:!!t.done} }); ok=true;
+    }
+  }catch(e){}
+  if(!ok) thuTimers=[thuNewT()];
 }
-function thuSave(){ try{ localStorage.setItem('thu.timer', JSON.stringify({day:todayStamp(),ticks:thuTicks,end:thuEnd,left:thuLeft})) }catch(e){} }
-function thuTick(){
-  var b=document.getElementById('thuTm'); if(!b) return;
-  var row=document.getElementById('thuRow')||b;
-  var left=thuEnd?Math.max(0,Math.ceil((thuEnd-Date.now())/1000)):thuLeft;
-  var t=row.querySelector('.tm'); if(t) t.textContent=mmss(left);
-  var k=row.querySelector('.tk'); if(k) k.textContent='✓ '+thuTicks;
-  b.classList.toggle('run', !!thuEnd);
-  if(thuEnd && left<=0){
-    thuEnd=0; thuLeft=THUDUR;
-    if(thuTicks<10) thuTicks++;
-    thuSave(); thuTick();
-    try{ if(navigator.vibrate) navigator.vibrate(120) }catch(e){}
+function thuSave(){ try{ localStorage.setItem('thu.timers', JSON.stringify({day:todayStamp(), list:thuTimers})) }catch(e){} }
+function thuLeftOf(t){ return t.end?Math.max(0,Math.ceil((t.end-Date.now())/1000)):t.left }
+function thuDoneCount(){ var n=0; thuTimers.forEach(function(t){ if(t.done) n++ }); return n }
+function thuCurIdx(){ for(var i=0;i<thuTimers.length;i++){ if(!thuTimers[i].done) return i } return -1 }
+function renderThu(){
+  var row=document.getElementById('thuRow'); if(!row) return;
+  row.innerHTML='';
+  thuTimers.forEach(function(t,i){
+    var b=document.createElement('button'); b.id='thuT'+i; b.type='button';
+    b.className='thut'+(t.done?' done':(t.end?' run':(t.left<THUDUR?' pause':'')));
+    if(t.done){ b.textContent='\u2713'; b.title='\u062e\u0644\u0635\u062a 30 \u062f\u0642\u064a\u0642\u0629' }
+    else { var s=document.createElement('span'); s.className='tv'; s.textContent=mmss(thuLeftOf(t)); b.appendChild(s); b.title='\u062a\u0627\u064a\u0645\u0631 30 \u062f\u0642\u064a\u0642\u0629' }
+    b.onclick=function(ev){ ev.stopPropagation(); thuToggleAt(i) };
+    row.appendChild(b);
+  });
+  if(thuCurIdx()>=0){
+    var r=document.createElement('button'); r.type='button'; r.className='thuact'; r.textContent='\u21ba'; r.title='\u062a\u0635\u0641\u064a\u0631 \u0644\u0640 30:00';
+    r.onclick=function(ev){ ev.stopPropagation(); thuReset() }; row.appendChild(r);
+  }
+  if(thuTimers.length<10){
+    var a=document.createElement('button'); a.type='button'; a.className='thuact add'; a.textContent='+'; a.title='\u0632\u0648\u0651\u062f\u064a \u062a\u0627\u064a\u0645\u0631 \u062a\u0627\u0646\u064a';
+    a.onclick=function(ev){ ev.stopPropagation(); thuAdd() }; row.appendChild(a);
+  }
+  var dc=thuDoneCount();
+  if(dc>0){
+    var c=document.createElement('div'); c.className='thucap'; c.textContent='\u062e\u0644\u0635\u062a '+ar(dc)+' \u0645\u0646 '+ar(thuTimers.length);
+    row.appendChild(c);
   }
 }
-function thuToggle(){
-  if(thuEnd){ thuLeft=Math.max(0,Math.ceil((thuEnd-Date.now())/1000)); thuEnd=0 }
-  else { if(thuTicks>=10) return; if(thuLeft<=0||thuLeft>=THUDUR) thuLeft=THUDUR; thuEnd=Date.now()+thuLeft*1000 }
-  thuSave(); thuTick();
-  if(thuEnd && !thuInt) thuInt=setInterval(thuTick,500);
+function thuPauseAll(){ thuTimers.forEach(function(t){ if(t.end){ t.left=Math.max(0,Math.ceil((t.end-Date.now())/1000)); t.end=0 } }) }
+function thuTick(){
+  var running=false;
+  thuTimers.forEach(function(t,i){
+    if(!t.end) return;
+    running=true;
+    var left=thuLeftOf(t);
+    if(left<=0){ t.end=0; t.left=THUDUR; t.done=true; thuSave(); renderThu();
+      try{ if(navigator.vibrate) navigator.vibrate(120) }catch(e){}
+      return }
+    var b=document.getElementById('thuT'+i); if(b){ var s=b.querySelector('.tv'); if(s) s.textContent=mmss(left) }
+  });
+  if(!running && thuInt){ clearInterval(thuInt); thuInt=null }
 }
+function thuToggleAt(i){
+  var t=thuTimers[i]; if(!t||t.done) return;
+  if(t.end){ thuPauseAll() }
+  else { thuPauseAll(); if(t.left<=0) t.left=THUDUR; t.end=Date.now()+t.left*1000 }
+  thuSave(); renderThu();
+  if(thuInt){ clearInterval(thuInt); thuInt=null }
+  if(thuTimers.some(function(x){return x.end})) thuInt=setInterval(thuTick,500);
+}
+function thuReset(){ var i=thuCurIdx(); if(i<0) return; thuTimers[i].left=THUDUR; thuTimers[i].end=0; thuTimers[i].done=false; thuSave(); renderThu() }
+function thuAdd(){ if(thuTimers.length>=10) return; thuTimers.push(thuNewT()); thuSave(); renderThu() }
+
 function renderWeek(){
   var tb=document.querySelector('#wk tbody'); if(!tb||!plan) return; tb.innerHTML='';
   DAYKEYS.forEach(function(dk){
@@ -896,12 +936,6 @@ function renderWeek(){
         var dt0=document.createElement('td'); dt0.textContent=DAYAR[dk]; tr.appendChild(dt0);
         var td1=document.createElement('td'); td1.colSpan=3;
         var row0=document.createElement('div'); row0.className='thurow'; row0.id='thuRow';
-        var tb0=document.createElement('button'); tb0.id='thuTm'; tb0.type='button'; tb0.title='تايمر 30 دقيقة';
-        tb0.textContent='⏱';
-        tb0.onclick=function(ev){ ev.stopPropagation(); thuToggle() };
-        var tm0=document.createElement('span'); tm0.className='tm'; tm0.textContent=mmss(thuLeft);
-        var tk0=document.createElement('span'); tk0.className='tk'; tk0.textContent='✓ '+thuTicks;
-        row0.appendChild(tb0); row0.appendChild(tm0); row0.appendChild(tk0);
         td1.appendChild(row0); tr.appendChild(td1);
       } else {
         tr.className='rest';
@@ -944,6 +978,7 @@ function renderWeek(){
     tr.onclick=function(){ showDay(dk); var y=document.getElementById('parts').getBoundingClientRect().top+window.pageYOffset-110; window.scrollTo({top:y,behavior:'smooth'}) };
     tb.appendChild(tr);
   });
+  renderThu();
 }
 
 function toast(msg){
