@@ -2,150 +2,91 @@
  "cycle": 12,
  "current": 5,
  "updated": "2026-12-08",
- "note": "دورة ١٢ أسبوع. الأسابيع من كتاب «خطة تثبيت القرآن كامل يوميًا في ثلاثة أشهر — الشهر الأول»، والأيام بأسماء أيام الكتاب نفسها (الأحد..السبت). الأسبوع الحالي = 5 (من plan.json).",
+ "note": "دورة ١٢ أسبوع. ترتيب الأيام زي الكتاب: الأحد أول يوم، والسبت آخر يوم (اختبار). الجمعة يوم الهمة.",
+ "mapping": "book-day-names",
  "weeks": {
-  "5": {
+  "1": {
+   "title": "الأسبوع الأول",
+   "source": "وصف عايشة (مؤقت لحد ما الفايل يتأكد)",
    "days": {
-    "sat": {
-     "name": "السبت",
-     "hifz": {
-      "unit": "hizb",
-      "value": 21
-     },
-     "qareeb": {
-      "unit": "hizb",
-      "value": 20
-     },
-     "baaeed": {
-      "unit": "hizb",
-      "value": 14
-     },
-     "sama": [
-      {
-       "s": 50,
-       "a": 1,
-       "b": 43
-      }
-     ]
-    },
     "sun": {
      "name": "الأحد",
      "hifz": {
       "unit": "hizb",
-      "value": 22
-     },
-     "qareeb": {
-      "unit": "hizb",
-      "value": 21
-     },
-     "baaeed": {
-      "unit": "hizb",
-      "value": 15
-     },
-     "sama": [
-      {
-       "s": 50,
-       "a": 44,
-       "b": 45
-      },
-      {
-       "s": 51,
-       "a": 1,
-       "b": 41
-      }
-     ]
+      "value": 1
+     }
     },
     "mon": {
      "name": "الاثنين",
      "hifz": {
       "unit": "hizb",
-      "value": 23
+      "value": 2
      },
      "qareeb": {
       "unit": "hizb",
-      "value": 22
-     },
-     "baaeed": {
-      "unit": "hizb",
-      "value": 16
-     },
-     "sama": [
-      {
-       "s": 51,
-       "a": 42,
-       "b": 60
-      },
-      {
-       "s": 52,
-       "a": 1,
-       "b": 24
-      }
-     ]
+      "value": 1
+     }
     },
     "tue": {
      "name": "الثلاثاء",
      "hifz": {
       "unit": "hizb",
-      "value": 24
+      "value": 3
      },
      "qareeb": {
       "unit": "hizb",
-      "value": 23
+      "value": 2
      },
      "baaeed": {
       "unit": "hizb",
-      "value": 17
-     },
-     "sama": [
-      {
-       "s": 52,
-       "a": 25,
-       "b": 49
-      },
-      {
-       "s": 53,
-       "a": 1,
-       "b": 18
-      }
-     ]
+      "value": 1
+     }
     },
     "wed": {
      "name": "الأربعاء",
      "hifz": {
       "unit": "hizb",
-      "value": 25
+      "value": 4
      },
      "qareeb": {
       "unit": "hizb",
-      "value": 24
+      "value": 3
      },
      "baaeed": {
       "unit": "hizb",
-      "value": 18
-     },
-     "sama": [
-      {
-       "s": 53,
-       "a": 19,
-       "b": 62
-      }
-     ]
+      "value": 2
+     }
     },
     "thu": {
      "name": "الخميس",
-     "special": "همة",
-     "msg": "الخميس — يوم الهمة 🌿 مش مطلوب منك حاجة النهاردة، خدي نفسك."
+     "hifz": {
+      "unit": "hizb",
+      "value": 5
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 4
+     },
+     "baaeed": {
+      "unit": "hizb",
+      "value": 3
+     }
     },
     "fri": {
      "name": "الجمعة",
-     "special": "أجازة",
-     "msg": "الجمعة — أجازة 🌸 يوم راحة، مفيش ورد النهاردة."
+     "special": "همة",
+     "msg": "يوم الهمة"
+    },
+    "sat": {
+     "name": "السبت",
+     "special": "اختبار",
+     "msg": "اختبار"
     }
    }
   },
   "2": {
    "title": "الأسبوع الثاني",
-   "source": "كتاب الشهر الأول — جدول الأسبوع الثاني (صورة ١)",
+   "source": "كتاب الشهر الأول — صورة جدول الأسبوع الثاني",
    "days": {
     "sun": {
      "name": "الأحد",
@@ -236,7 +177,7 @@
   },
   "3": {
    "title": "الأسبوع الثالث",
-   "source": "كتاب الشهر الأول — جدول الأسبوع الثالث (صورة ٢ فوق)",
+   "source": "كتاب الشهر الأول — صورة جدول الأسبوع الثالث",
    "days": {
     "sun": {
      "name": "الأحد",
@@ -322,8 +263,189 @@
    "missing": [
     "fri"
    ],
-   "note": "الجدول في الصورة مش فيه صف للجمعة 6-17 (بين الخميس 6-16 والسبت 6-18)."
+   "note": "الجدول في الصورة مش فيه صف للجمعة 6-17."
+  },
+  "4": {
+   "title": "الأسبوع الرابع (استنتاج)",
+   "source": "استنتاج بالقياس على الأسبوع ٥ — محتاج تأكيد عايشة",
+   "days": {
+    "sun": {
+     "name": "الأحد",
+     "hifz": {
+      "unit": "hizb",
+      "value": 16
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 15
+     },
+     "baaeed": {
+      "unit": "juz",
+      "value": 6
+     }
+    },
+    "mon": {
+     "name": "الاثنين",
+     "hifz": {
+      "unit": "hizb",
+      "value": 17
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 16
+     },
+     "baaeed": {
+      "unit": "juz",
+      "value": 7
+     }
+    },
+    "tue": {
+     "name": "الثلاثاء",
+     "hifz": {
+      "unit": "hizb",
+      "value": 18
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 17
+     },
+     "baaeed": {
+      "unit": "juz",
+      "value": 8
+     }
+    },
+    "wed": {
+     "name": "الأربعاء",
+     "hifz": {
+      "unit": "hizb",
+      "value": 19
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 18
+     },
+     "baaeed": {
+      "unit": "juz",
+      "value": 9
+     }
+    },
+    "thu": {
+     "name": "الخميس",
+     "hifz": {
+      "unit": "hizb",
+      "value": 20
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 19
+     },
+     "baaeed": {
+      "unit": "juz",
+      "value": 10
+     }
+    },
+    "fri": {
+     "name": "الجمعة",
+     "special": "همة",
+     "msg": "يوم الهمة"
+    }
+   },
+   "missing": [
+    "sat"
+   ],
+   "note": "الحفظ والقريب من العدّ قبل الأسبوع ٥. البعيد أجزاء ٦-١٠ (تكملة أجزاء الأسبوع ٣) بقرار عايشة. السبت مش في الصورة (الجدول مقطوع)."
+  },
+  "5": {
+   "title": "الأسبوع الحالي",
+   "source": "نفس أرقام الخطة الحالية بترتيب الكتاب (الأحد أول يوم)",
+   "days": {
+    "sun": {
+     "name": "الأحد",
+     "hifz": {
+      "unit": "hizb",
+      "value": 21
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 20
+     },
+     "baaeed": {
+      "unit": "hizb",
+      "value": 14
+     }
+    },
+    "mon": {
+     "name": "الاثنين",
+     "hifz": {
+      "unit": "hizb",
+      "value": 22
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 21
+     },
+     "baaeed": {
+      "unit": "hizb",
+      "value": 15
+     }
+    },
+    "tue": {
+     "name": "الثلاثاء",
+     "hifz": {
+      "unit": "hizb",
+      "value": 23
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 22
+     },
+     "baaeed": {
+      "unit": "hizb",
+      "value": 16
+     }
+    },
+    "wed": {
+     "name": "الأربعاء",
+     "hifz": {
+      "unit": "hizb",
+      "value": 24
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 23
+     },
+     "baaeed": {
+      "unit": "hizb",
+      "value": 17
+     }
+    },
+    "thu": {
+     "name": "الخميس",
+     "hifz": {
+      "unit": "hizb",
+      "value": 25
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 24
+     },
+     "baaeed": {
+      "unit": "hizb",
+      "value": 18
+     }
+    },
+    "fri": {
+     "name": "الجمعة",
+     "special": "همة",
+     "msg": "يوم الهمة"
+    },
+    "sat": {
+     "name": "السبت",
+     "special": "اختبار",
+     "msg": "اختبار"
+    }
+   },
+   "note": "البعيد لسه أحزاب ١٤-١٨ زي الخطة الحالية — مش أجزاء زي ٣ و٤. محتاج تأكيد."
   }
- },
- "mapping": "book-day-names"
+ }
 }
