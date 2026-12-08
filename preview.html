@@ -15,7 +15,7 @@ if(!A.getItem('hizbLang'))A.setItem('hizbLang','ar');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6c93a">
-<meta name="build" content="b34p">
+<meta name="build" content="b34p2">
 <link rel="manifest" href="manifest.webmanifest">
 <title>جدول الراسخات</title>
 <style>
@@ -196,7 +196,6 @@ body.hasupd{padding-bottom:96px}
 
 /* ==== شريط الأسابيع (جانبي) ==== */
 #wkHandle{position:fixed;top:112px;right:0;z-index:70;background:var(--pur);color:#fff;border:0;border-radius:14px 0 0 14px;padding:14px 7px;font-size:12px;font-weight:900;letter-spacing:1px;writing-mode:vertical-rl;box-shadow:0 4px 14px rgba(90,43,140,.28)}
-#wkHandle:active{transform:translateX(2px)}
 #wkMask{position:fixed;inset:0;background:rgba(42,34,51,.38);z-index:75;display:none}
 #wkMask.on{display:block}
 #wkdrawer{position:fixed;top:0;right:0;height:100%;width:min(80vw,320px);background:#fffdf6;border-left:3px solid var(--yel);box-shadow:-10px 0 26px rgba(90,43,140,.20);z-index:80;transform:translateX(105%);transition:transform .24s ease;padding:14px 12px 26px;overflow-y:auto}
@@ -835,7 +834,7 @@ window.addEventListener('popstate',function(e){
   var pa=document.getElementById('pallrep'); if(pa){ pa.innerHTML=repOpts(wirdRep()); pa.value=String(wirdRep()) }
 })();
 
-var DAYKEYS=['sat','sun','mon','tue','wed','thu','fri'];
+var DAYKEYS=['sun','mon','tue','wed','thu','fri','sat'];
 var DAYAR={sat:'السبت',sun:'الأحد',mon:'الاثنين',tue:'الثلاثاء',wed:'الأربعاء',thu:'الخميس',fri:'الجمعة'};
 
 var TODAYK='sat', CURK='sat';
@@ -1030,7 +1029,7 @@ function renderWeek(){
     var dd=plan.days[dk]||{}, tr=document.createElement('tr');
     var h=hv(dd.hifz), q=hv(dd.qareeb), b=hv(dd.baaeed);
     if(h==null && q==null && b==null){
-      if(dk==='thu'){
+      if(dd.special==='همة'){
         var dt0=document.createElement('td'); dt0.textContent=DAYAR[dk]; tr.appendChild(dt0);
         var td1=document.createElement('td'); td1.colSpan=3;
         var row0=document.createElement('div'); row0.className='thurow'; row0.id='thuRow';
