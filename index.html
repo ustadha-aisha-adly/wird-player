@@ -15,7 +15,7 @@ if(!A.getItem('hizbLang'))A.setItem('hizbLang','ar');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6c93a">
-<meta name="build" content="b32">
+<meta name="build" content="b33">
 <link rel="manifest" href="manifest.webmanifest">
 <title>جدول الراسخات</title>
 <style>
@@ -679,7 +679,9 @@ function bgCache(p){
         try{ var r=await fetch(urls[i],{mode:'cors'}); if(r.ok){ await c.put(urls[i], r) } }catch(e){}
         done++; chip(p,'⬇ '+ar(Math.round(done*100/total))+'٪');
       }
-      hizbsOf(p).forEach(function(h){ localStorage.setItem('off.'+h,'1') }); renderParts(); updateCacheLine();
+      var allCached=true;
+      for(var j=0;j<urls.length;j++){ if(!(await c.match(urls[j]))){ allCached=false; break } }
+      hizbsOf(p).forEach(function(h){ localStorage.setItem('off.'+h, allCached?'1':'0') }); renderParts(); updateCacheLine();
     }catch(e){}
     finally{ bgBusy[p.hizb]=0 }
   })();
@@ -837,11 +839,31 @@ fetch('plan.json?cb='+Date.now()).then(function(r){return r.json()}).then(functi
   var k=map[t.getDay()], d=j.days[k]||{};
   TODAYK=k; try{ history.replaceState({day:k},'','#'+k) }catch(e){}
   showDay(k,false);
-  thuLoad(); renderWeek(); updateCacheLine(); applyBar(); if(thuTimers.some(function(t){return t.end})) thuInt=setInterval(thuTick,500);
+  thuLoad(); renderWeek(); updateCacheLine(); applyBar(); healOffline(); if(thuTimers.some(function(t){return t.end})) thuInt=setInterval(thuTick,500);
 }).catch(function(){
   document.getElementById('daySub').textContent='تعذّر تحميل خطة الأسبوع (plan.json)';
 });
 
+async function healOffline(){
+  if(!window.caches || !plan) return;
+  try{
+    var c=await mcache(), changed=false, hs=[];
+    Object.keys(plan.days||{}).forEach(function(dk){
+      var d=plan.days[dk]||{};
+      ['hifz','qareeb','baaeed'].forEach(function(kk){
+        var u=d[kk]; if(!u||typeof u!=='object') return;
+        if(u.unit==='juz'){ hs.push(2*u.value-1); hs.push(2*u.value) }
+        else if(u.unit==='hizb'){ hs.push(u.value) }
+      });
+    });
+    for(var i=0;i<hs.length;i++){
+      var h=hs[i]; if(!h) continue;
+      if(localStorage.getItem('off.'+h)!=='1') continue;
+      if(!(await c.match(MEDIA+'h'+h+'.mp3'))){ localStorage.removeItem('off.'+h); changed=true }
+    }
+    if(changed){ renderParts(); renderWeek(); updateCacheLine() }
+  }catch(e){}
+}
 function dayHizbs(dk){
   var out=[];
   partsOfDay(dk).forEach(function(p){ hizbsOf(p).forEach(function(h){ if(out.indexOf(h)<0) out.push(h) }) });
