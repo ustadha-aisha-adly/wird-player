@@ -2,7 +2,7 @@
  "cycle": 12,
  "current": 5,
  "updated": "2026-12-08",
- "note": "دورة ١٢ أسبوع. كل أسبوع فيه days زي plan.json. الأسبوع الحالي = 5.",
+ "note": "دورة ١٢ أسبوع. الأسابيع من كتاب «خطة تثبيت القرآن كامل يوميًا في ثلاثة أشهر — الشهر الأول»، والأيام بأسماء أيام الكتاب نفسها (الأحد..السبت). الأسبوع الحالي = 5 (من plan.json).",
  "weeks": {
   "5": {
    "days": {
@@ -142,6 +142,188 @@
      "msg": "الجمعة — أجازة 🌸 يوم راحة، مفيش ورد النهاردة."
     }
    }
+  },
+  "2": {
+   "title": "الأسبوع الثاني",
+   "source": "كتاب الشهر الأول — جدول الأسبوع الثاني (صورة ١)",
+   "days": {
+    "sun": {
+     "name": "الأحد",
+     "hifz": {
+      "unit": "hizb",
+      "value": 6
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 5
+     },
+     "baaeed": {
+      "unit": "hizb",
+      "value": 4
+     }
+    },
+    "mon": {
+     "name": "الاثنين",
+     "hifz": {
+      "unit": "hizb",
+      "value": 7
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 6
+     },
+     "baaeed": {
+      "unit": "hizb",
+      "value": 5
+     }
+    },
+    "tue": {
+     "name": "الثلاثاء",
+     "hifz": {
+      "unit": "hizb",
+      "value": 8
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 7
+     },
+     "baaeed": {
+      "unit": "hizb",
+      "value": 6
+     }
+    },
+    "wed": {
+     "name": "الأربعاء",
+     "hifz": {
+      "unit": "hizb",
+      "value": 9
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 8
+     },
+     "baaeed": {
+      "unit": "hizb",
+      "value": 7
+     }
+    },
+    "thu": {
+     "name": "الخميس",
+     "hifz": {
+      "unit": "hizb",
+      "value": 10
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 9
+     },
+     "baaeed": {
+      "unit": "hizb",
+      "value": 8
+     }
+    },
+    "fri": {
+     "name": "الجمعة",
+     "special": "همة",
+     "msg": "يوم الهمة"
+    },
+    "sat": {
+     "name": "السبت",
+     "special": "اختبار",
+     "msg": "اختبار"
+    }
+   }
+  },
+  "3": {
+   "title": "الأسبوع الثالث",
+   "source": "كتاب الشهر الأول — جدول الأسبوع الثالث (صورة ٢ فوق)",
+   "days": {
+    "sun": {
+     "name": "الأحد",
+     "hifz": {
+      "unit": "hizb",
+      "value": 11
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 10
+     },
+     "baaeed": {
+      "unit": "juz",
+      "value": 1
+     }
+    },
+    "mon": {
+     "name": "الاثنين",
+     "hifz": {
+      "unit": "hizb",
+      "value": 12
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 11
+     },
+     "baaeed": {
+      "unit": "juz",
+      "value": 2
+     }
+    },
+    "tue": {
+     "name": "الثلاثاء",
+     "hifz": {
+      "unit": "hizb",
+      "value": 13
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 12
+     },
+     "baaeed": {
+      "unit": "juz",
+      "value": 3
+     }
+    },
+    "wed": {
+     "name": "الأربعاء",
+     "hifz": {
+      "unit": "hizb",
+      "value": 14
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 13
+     },
+     "baaeed": {
+      "unit": "juz",
+      "value": 4
+     }
+    },
+    "thu": {
+     "name": "الخميس",
+     "hifz": {
+      "unit": "hizb",
+      "value": 15
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 14
+     },
+     "baaeed": {
+      "unit": "juz",
+      "value": 5
+     }
+    },
+    "sat": {
+     "name": "السبت",
+     "special": "سرد تراكمي",
+     "msg": "سرد تراكمي لنصاب الأسبوع"
+    }
+   },
+   "missing": [
+    "fri"
+   ],
+   "note": "الجدول في الصورة مش فيه صف للجمعة 6-17 (بين الخميس 6-16 والسبت 6-18)."
   }
- }
+ },
+ "mapping": "book-day-names"
 }
