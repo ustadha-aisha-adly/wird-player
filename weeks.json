@@ -1,0 +1,147 @@
+{
+ "cycle": 12,
+ "current": 5,
+ "updated": "2026-12-08",
+ "note": "دورة ١٢ أسبوع. كل أسبوع فيه days زي plan.json. الأسبوع الحالي = 5.",
+ "weeks": {
+  "5": {
+   "days": {
+    "sat": {
+     "name": "السبت",
+     "hifz": {
+      "unit": "hizb",
+      "value": 21
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 20
+     },
+     "baaeed": {
+      "unit": "hizb",
+      "value": 14
+     },
+     "sama": [
+      {
+       "s": 50,
+       "a": 1,
+       "b": 43
+      }
+     ]
+    },
+    "sun": {
+     "name": "الأحد",
+     "hifz": {
+      "unit": "hizb",
+      "value": 22
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 21
+     },
+     "baaeed": {
+      "unit": "hizb",
+      "value": 15
+     },
+     "sama": [
+      {
+       "s": 50,
+       "a": 44,
+       "b": 45
+      },
+      {
+       "s": 51,
+       "a": 1,
+       "b": 41
+      }
+     ]
+    },
+    "mon": {
+     "name": "الاثنين",
+     "hifz": {
+      "unit": "hizb",
+      "value": 23
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 22
+     },
+     "baaeed": {
+      "unit": "hizb",
+      "value": 16
+     },
+     "sama": [
+      {
+       "s": 51,
+       "a": 42,
+       "b": 60
+      },
+      {
+       "s": 52,
+       "a": 1,
+       "b": 24
+      }
+     ]
+    },
+    "tue": {
+     "name": "الثلاثاء",
+     "hifz": {
+      "unit": "hizb",
+      "value": 24
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 23
+     },
+     "baaeed": {
+      "unit": "hizb",
+      "value": 17
+     },
+     "sama": [
+      {
+       "s": 52,
+       "a": 25,
+       "b": 49
+      },
+      {
+       "s": 53,
+       "a": 1,
+       "b": 18
+      }
+     ]
+    },
+    "wed": {
+     "name": "الأربعاء",
+     "hifz": {
+      "unit": "hizb",
+      "value": 25
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 24
+     },
+     "baaeed": {
+      "unit": "hizb",
+      "value": 18
+     },
+     "sama": [
+      {
+       "s": 53,
+       "a": 19,
+       "b": 62
+      }
+     ]
+    },
+    "thu": {
+     "name": "الخميس",
+     "special": "همة",
+     "msg": "الخميس — يوم الهمة 🌿 مش مطلوب منك حاجة النهاردة، خدي نفسك."
+    },
+    "fri": {
+     "name": "الجمعة",
+     "special": "أجازة",
+     "msg": "الجمعة — أجازة 🌸 يوم راحة، مفيش ورد النهاردة."
+    }
+   }
+  }
+ }
+}
