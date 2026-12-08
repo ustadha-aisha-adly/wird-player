@@ -15,7 +15,7 @@ if(!A.getItem('hizbLang'))A.setItem('hizbLang','ar');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6c93a">
-<meta name="build" content="b31">
+<meta name="build" content="b32">
 <link rel="manifest" href="manifest.webmanifest">
 <title>جدول الراسخات</title>
 <style>
@@ -267,10 +267,19 @@ var WSTART={14:'6:36',15:'6:111',16:'7:1',17:'7:88',18:'7:171',20:'9:34',21:'9:9
 function startIdx(vs,h){ var k=WSTART[h]; if(!k||!vs) return 0; for(var i=0;i<vs.length;i++){ if(vs[i]&&vs[i].k===k) return i } return 0 }
 var IA='https://archive.org/download/64kb---ayat--alhosary--moratal--by----qasr--almonfasel----radio--recording----';
 var audio=new Audio(); audio.preload='auto';
+var srcTries=0;
+audio.addEventListener('playing',function(){ srcTries=0 });
 audio.addEventListener('error',function(){
   var c=audio.dataset.src||audio.src||'';
-  var m=c.match(/\/a(\d+)\.m4a$/);
-  if(m){var f=c.replace(/\/a(\d+)\.m4a$/,'/h$1.mp3');audio.dataset.src=f;audio.src=f;audio.load();var pr=audio.play();if(pr&&pr.catch)pr.catch(function(){})}
+  if(srcTries>=2){ toast('مش قادر أشغّل الصوت — اتأكدي من النت أو نزّلي الورد'); return }
+  srcTries++;
+  var m=c.match(/\/h(\d+)\.mp3$/), m2=c.match(/\/a(\d+)\.m4a$/), f=null;
+  if(m) f=c.replace(/\/h(\d+)\.mp3$/,'/a$1.m4a');
+  else if(m2) f=c.replace(/\/a(\d+)\.m4a$/,'/h$1.mp3');
+  else if(/^blob:/.test(c) && singleSrc) f=singleSrc;
+  if(!f) return;
+  audio.dataset.src=f; audio.src=f; audio.load();
+  if(verses && verses.length){ playVerse(idx) } else { var pr=audio.play(); if(pr&&pr.catch) pr.catch(function(){}) }
 });
 var plan=null, parts=[], cur=-1, idx=0, repLeft=1, speed=1, rep=1, verses=[], playing=false, left=900, LIMIT=900, tick=null, tmKey=null, pausedByTimer=false, chainGuard=0, tmDeadline=0;
 /* نسخة جديدة لمفاتيح التايمر: أي قيمة قديمة بايظة تتشال خالص */
@@ -427,7 +436,7 @@ audio.addEventListener('error',function(){
 });
 function loadSeg(play){
   var sg=segs[segIdx]; if(!sg) return;
-  verses=sg.m.verses; singleSrc=MEDIA+('a'+sg.h+'.m4a'); idx=0;
+  verses=sg.m.verses; singleSrc=MEDIA+('h'+sg.h+'.mp3'); idx=0;
   audio.dataset.src='';
   if(play){ playing=true; playVerse(0) }
 }
@@ -488,7 +497,7 @@ function startPart(i,playNow){
     Promise.all([hosted(jh[0]),hosted(jh[1])]).then(function(ms){
       if(ms[0]&&ms[0].verses&&ms[0].verses.length&&ms[1]&&ms[1].verses&&ms[1].verses.length){
         segs=[{h:jh[0],m:ms[0]},{h:jh[1],m:ms[1]}]; segIdx=0;
-        single=true; verses=ms[0].verses; singleSrc=MEDIA+('a'+jh[0]+'.m4a');
+        single=true; verses=ms[0].verses; singleSrc=MEDIA+('h'+jh[0]+'.mp3');
         idx=startIdx(verses,jh[0]);
         if(audio.dataset.src && audio.dataset.src!==singleSrc){ audio.dataset.src='' }
         if(playNow){ playing=true; playVerse(idx); followPage=0; openImages(p) } else { audio.pause(); playing=false; syncBtn() }
@@ -505,7 +514,7 @@ function startPart(i,playNow){
   }
   hosted(p.hizb).then(function(m){
     if(m && m.verses && m.verses.length){
-      single=true; verses=m.verses; singleSrc=MEDIA+('a'+p.hizb+'.m4a');
+      single=true; verses=m.verses; singleSrc=MEDIA+('h'+p.hizb+'.mp3');
       idx=startIdx(verses,p.hizb);
       if(audio.dataset.src && audio.dataset.src!==singleSrc){ audio.dataset.src='' }
       if(playNow){ playing=true; playVerse(idx) } else { audio.pause(); playing=false; syncBtn() }
