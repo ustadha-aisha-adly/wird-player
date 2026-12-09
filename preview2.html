@@ -1579,7 +1579,8 @@ main{padding:10px 12px 90px}
 .part .pnum{width:26px;height:26px;flex:0 0 26px;font-size:13px}
 .part .pname{font-size:19px}
 .part .phizb{font-size:17px;padding:3px 12px}
-.part .pacts>button{min-height:56px;font-size:20px}
+.part .pacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}
+.part .pacts>button{min-height:56px;font-size:20px;min-width:0}
 .part .pacts .img{flex:1 1 0}
 .part .pacts .aud{flex:1.4 1 0}
 .part .cntbtn{min-width:44px;min-height:44px;font-size:20px}
