@@ -1,23 +1,23 @@
 {
  "cycle": 12,
  "current": 5,
- "updated": "2026-12-08",
- "note": "دورة ١٢ أسبوع. أيام الكتاب متزحزحة يوم واحد: الأحد بتاع الكتاب = السبت في التطبيق، والخميس بتاع الكتاب = الأربعاء، والجمعة (همة) = الخميس، والسبت (اختبار/سرد) = الجمعة.",
- "mapping": "book-shifted-one-day",
+ "updated": "2026-12-09",
+ "note": "الجدول من كتاب «خطة تثبيت ختمة في ٣ أشهر» + قرار عايشة (٩ ديسمبر ٧:٣٢): الجمعة أجازة في كل الأسابيع، والخميس بياخد محتوى السبت بتاع الكتاب. الزحزفة: الأحد←السبت … الأربعاء←الثلاثاء، الخميس←الأربعاء، السبت←الخميس.",
+ "mapping": "book-shifted-one-day-friday-rest",
+ "variant": "final",
  "weeks": {
   "1": {
    "title": "الأسبوع الأول",
-   "source": "وصف عايشة (مؤقت)",
+   "source": "كتاب «خطة تثبيت ختمة في ٣ أشهر» — صفحة الأسبوع الأول",
    "days": {
     "sat": {
-     "name": "السبت",
      "hifz": {
       "unit": "hizb",
       "value": 1
-     }
+     },
+     "name": "السبت"
     },
     "sun": {
-     "name": "الأحد",
      "hifz": {
       "unit": "hizb",
       "value": 2
@@ -25,10 +25,10 @@
      "qareeb": {
       "unit": "hizb",
       "value": 1
-     }
+     },
+     "name": "الأحد"
     },
     "mon": {
-     "name": "الاثنين",
      "hifz": {
       "unit": "hizb",
       "value": 3
@@ -40,10 +40,10 @@
      "baaeed": {
       "unit": "hizb",
       "value": 1
-     }
+     },
+     "name": "الاثنين"
     },
     "tue": {
-     "name": "الثلاثاء",
      "hifz": {
       "unit": "hizb",
       "value": 4
@@ -55,10 +55,10 @@
      "baaeed": {
       "unit": "hizb",
       "value": 2
-     }
+     },
+     "name": "الثلاثاء"
     },
     "wed": {
-     "name": "الأربعاء",
      "hifz": {
       "unit": "hizb",
       "value": 5
@@ -70,26 +70,26 @@
      "baaeed": {
       "unit": "hizb",
       "value": 3
-     }
+     },
+     "name": "الأربعاء"
     },
     "thu": {
-     "name": "الخميس",
-     "special": "همة",
-     "msg": "يوم الهمة"
+     "special": "سرد تراكمي",
+     "msg": "سرد تراكمي لنصاب الأسبوع",
+     "name": "الخميس"
     },
     "fri": {
-     "name": "الجمعة",
-     "special": "اختبار",
-     "msg": "اختبار"
+     "special": "أجازة",
+     "msg": "الجمعة — أجازة 🌸 يوم راحة، مفيش ورد النهاردة.",
+     "name": "الجمعة"
     }
    }
   },
   "2": {
    "title": "الأسبوع الثاني",
-   "source": "كتاب الشهر الأول — صورة الأسبوع الثاني",
+   "source": "كتاب «خطة تثبيت ختمة في ٣ أشهر» — صفحة الأسبوع الثاني",
    "days": {
     "sat": {
-     "name": "السبت",
      "hifz": {
       "unit": "hizb",
       "value": 6
@@ -101,10 +101,10 @@
      "baaeed": {
       "unit": "hizb",
       "value": 4
-     }
+     },
+     "name": "السبت"
     },
     "sun": {
-     "name": "الأحد",
      "hifz": {
       "unit": "hizb",
       "value": 7
@@ -116,10 +116,10 @@
      "baaeed": {
       "unit": "hizb",
       "value": 5
-     }
+     },
+     "name": "الأحد"
     },
     "mon": {
-     "name": "الاثنين",
      "hifz": {
       "unit": "hizb",
       "value": 8
@@ -131,10 +131,10 @@
      "baaeed": {
       "unit": "hizb",
       "value": 6
-     }
+     },
+     "name": "الاثنين"
     },
     "tue": {
-     "name": "الثلاثاء",
      "hifz": {
       "unit": "hizb",
       "value": 9
@@ -146,10 +146,10 @@
      "baaeed": {
       "unit": "hizb",
       "value": 7
-     }
+     },
+     "name": "الثلاثاء"
     },
     "wed": {
-     "name": "الأربعاء",
      "hifz": {
       "unit": "hizb",
       "value": 10
@@ -161,26 +161,26 @@
      "baaeed": {
       "unit": "hizb",
       "value": 8
-     }
+     },
+     "name": "الأربعاء"
     },
     "thu": {
-     "name": "الخميس",
-     "special": "همة",
-     "msg": "يوم الهمة"
+     "special": "يوم الهمة والاختبار",
+     "msg": "يوم الهمة والاختبار",
+     "name": "الخميس"
     },
     "fri": {
-     "name": "الجمعة",
-     "special": "اختبار",
-     "msg": "اختبار"
+     "special": "أجازة",
+     "msg": "الجمعة — أجازة 🌸 يوم راحة، مفيش ورد النهاردة.",
+     "name": "الجمعة"
     }
    }
   },
   "3": {
    "title": "الأسبوع الثالث",
-   "source": "كتاب الشهر الأول — صورة الأسبوع الثالث",
+   "source": "كتاب «خطة تثبيت ختمة في ٣ أشهر» — صفحة الأسبوع الثالث (البعيد بالأجزاء من هنا)",
    "days": {
     "sat": {
-     "name": "السبت",
      "hifz": {
       "unit": "hizb",
       "value": 11
@@ -192,10 +192,10 @@
      "baaeed": {
       "unit": "juz",
       "value": 1
-     }
+     },
+     "name": "السبت"
     },
     "sun": {
-     "name": "الأحد",
      "hifz": {
       "unit": "hizb",
       "value": 12
@@ -207,10 +207,10 @@
      "baaeed": {
       "unit": "juz",
       "value": 2
-     }
+     },
+     "name": "الأحد"
     },
     "mon": {
-     "name": "الاثنين",
      "hifz": {
       "unit": "hizb",
       "value": 13
@@ -222,10 +222,10 @@
      "baaeed": {
       "unit": "juz",
       "value": 3
-     }
+     },
+     "name": "الاثنين"
     },
     "tue": {
-     "name": "الثلاثاء",
      "hifz": {
       "unit": "hizb",
       "value": 14
@@ -237,10 +237,10 @@
      "baaeed": {
       "unit": "juz",
       "value": 4
-     }
+     },
+     "name": "الثلاثاء"
     },
     "wed": {
-     "name": "الأربعاء",
      "hifz": {
       "unit": "hizb",
       "value": 15
@@ -252,27 +252,26 @@
      "baaeed": {
       "unit": "juz",
       "value": 5
-     }
+     },
+     "name": "الأربعاء"
     },
     "thu": {
-     "name": "الخميس",
-     "special": "همة",
-     "msg": "يوم الهمة"
+     "special": "سرد تراكمي",
+     "msg": "سرد تراكمي لنصاب الأسبوع",
+     "name": "الخميس"
     },
     "fri": {
-     "name": "الجمعة",
-     "special": "سرد تراكمي",
-     "msg": "سرد تراكمي لنصاب الأسبوع"
+     "special": "أجازة",
+     "msg": "الجمعة — أجازة 🌸 يوم راحة، مفيش ورد النهاردة.",
+     "name": "الجمعة"
     }
-   },
-   "note": "الجدول في الصورة مش فيه صف لجمعة الكتاب (6-17)؛ الخميس هنا يوم الهمة زي باقي الأسابيع."
+   }
   },
   "4": {
-   "title": "الأسبوع الرابع (استنتاج)",
-   "source": "استنتاج بالقياس على الأسبوع ٥ — محتاج تأكيد",
+   "title": "الأسبوع الرابع",
+   "source": "كتاب «خطة تثبيت ختمة في ٣ أشهر» — صفحة الأسبوع الرابع (الكتاب فيه سهو: جزء ١ و٢ مكان ٩ و١٠، اتصحح)",
    "days": {
     "sat": {
-     "name": "السبت",
      "hifz": {
       "unit": "hizb",
       "value": 16
@@ -284,10 +283,10 @@
      "baaeed": {
       "unit": "juz",
       "value": 6
-     }
+     },
+     "name": "السبت"
     },
     "sun": {
-     "name": "الأحد",
      "hifz": {
       "unit": "hizb",
       "value": 17
@@ -299,10 +298,10 @@
      "baaeed": {
       "unit": "juz",
       "value": 7
-     }
+     },
+     "name": "الأحد"
     },
     "mon": {
-     "name": "الاثنين",
      "hifz": {
       "unit": "hizb",
       "value": 18
@@ -314,10 +313,10 @@
      "baaeed": {
       "unit": "juz",
       "value": 8
-     }
+     },
+     "name": "الاثنين"
     },
     "tue": {
-     "name": "الثلاثاء",
      "hifz": {
       "unit": "hizb",
       "value": 19
@@ -329,10 +328,10 @@
      "baaeed": {
       "unit": "juz",
       "value": 9
-     }
+     },
+     "name": "الثلاثاء"
     },
     "wed": {
-     "name": "الأربعاء",
      "hifz": {
       "unit": "hizb",
       "value": 20
@@ -344,25 +343,26 @@
      "baaeed": {
       "unit": "juz",
       "value": 10
-     }
+     },
+     "name": "الأربعاء"
     },
     "thu": {
-     "name": "الخميس",
-     "special": "همة",
-     "msg": "يوم الهمة"
+     "special": "يوم الهمة والاختبار",
+     "msg": "يوم الهمة والاختبار",
+     "name": "الخميس"
+    },
+    "fri": {
+     "special": "أجازة",
+     "msg": "الجمعة — أجازة 🌸 يوم راحة، مفيش ورد النهاردة.",
+     "name": "الجمعة"
     }
-   },
-   "missing": [
-    "fri"
-   ],
-   "note": "الحفظ والقريب بالعدّ قبل الأسبوع ٥، والبعيد أجزاء ٦-١٠ (تكملة أجزاء الأسبوع ٣). جدول السبت في الكتاب مقطوع."
+   }
   },
   "5": {
-   "title": "الأسبوع الحالي",
-   "source": "الخطة الحالية زي ما هي",
+   "title": "الأسبوع الخامس",
+   "source": "الخطة الحالية زي ما هي (خميسه وسبته لسه محتاجين مطابقة مع الكتاب)",
    "days": {
     "sat": {
-     "name": "السبت",
      "hifz": {
       "unit": "hizb",
       "value": 21
@@ -374,10 +374,10 @@
      "baaeed": {
       "unit": "hizb",
       "value": 14
-     }
+     },
+     "name": "السبت"
     },
     "sun": {
-     "name": "الأحد",
      "hifz": {
       "unit": "hizb",
       "value": 22
@@ -389,10 +389,411 @@
      "baaeed": {
       "unit": "hizb",
       "value": 15
-     }
+     },
+     "name": "الأحد"
     },
     "mon": {
-     "name": "الاثنين",
+     "hifz": {
+      "unit": "hizb",
+      "value": 23
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 22
+ "cycle": 12,
+ "current": 5,
+ "updated": "2026-12-09",
+ "note": "الجدول من كتاب «خطة تثبيت ختمة في ٣ أشهر» + قرار عايشة (٩ ديسمبر ٧:٣٢): الجمعة أجازة في كل الأسابيع، والخميس بياخد محتوى السبت بتاع الكتاب. الزحزفة: الأحد←السبت … الأربعاء←الثلاثاء، الخميس←الأربعاء، السبت←الخميس.",
+ "mapping": "book-shifted-one-day-friday-rest",
+ "variant": "final",
+ "weeks": {
+  "1": {
+   "title": "الأسبوع الأول",
+   "source": "كتاب «خطة تثبيت ختمة في ٣ أشهر» — صفحة الأسبوع الأول",
+   "days": {
+    "sat": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 1
+     },
+     "name": "السبت"
+    },
+    "sun": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 2
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 1
+     },
+     "name": "الأحد"
+    },
+    "mon": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 3
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 2
+     },
+     "baaeed": {
+      "unit": "hizb",
+      "value": 1
+     },
+     "name": "الاثنين"
+    },
+    "tue": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 4
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 3
+     },
+     "baaeed": {
+      "unit": "hizb",
+      "value": 2
+     },
+     "name": "الثلاثاء"
+    },
+    "wed": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 5
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 4
+     },
+     "baaeed": {
+      "unit": "hizb",
+      "value": 3
+     },
+     "name": "الأربعاء"
+    },
+    "thu": {
+     "special": "سرد تراكمي",
+     "msg": "سرد تراكمي لنصاب الأسبوع",
+     "name": "الخميس"
+    },
+    "fri": {
+     "special": "أجازة",
+     "msg": "الجمعة — أجازة 🌸 يوم راحة، مفيش ورد النهاردة.",
+     "name": "الجمعة"
+    }
+   }
+  },
+  "2": {
+   "title": "الأسبوع الثاني",
+   "source": "كتاب «خطة تثبيت ختمة في ٣ أشهر» — صفحة الأسبوع الثاني",
+   "days": {
+    "sat": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 6
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 5
+     },
+     "baaeed": {
+      "unit": "hizb",
+      "value": 4
+     },
+     "name": "السبت"
+    },
+    "sun": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 7
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 6
+     },
+     "baaeed": {
+      "unit": "hizb",
+      "value": 5
+     },
+     "name": "الأحد"
+    },
+    "mon": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 8
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 7
+     },
+     "baaeed": {
+      "unit": "hizb",
+      "value": 6
+     },
+     "name": "الاثنين"
+    },
+    "tue": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 9
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 8
+     },
+     "baaeed": {
+      "unit": "hizb",
+      "value": 7
+     },
+     "name": "الثلاثاء"
+    },
+    "wed": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 10
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 9
+     },
+     "baaeed": {
+      "unit": "hizb",
+      "value": 8
+     },
+     "name": "الأربعاء"
+    },
+    "thu": {
+     "special": "يوم الهمة والاختبار",
+     "msg": "يوم الهمة والاختبار",
+     "name": "الخميس"
+    },
+    "fri": {
+     "special": "أجازة",
+     "msg": "الجمعة — أجازة 🌸 يوم راحة، مفيش ورد النهاردة.",
+     "name": "الجمعة"
+    }
+   }
+  },
+  "3": {
+   "title": "الأسبوع الثالث",
+   "source": "كتاب «خطة تثبيت ختمة في ٣ أشهر» — صفحة الأسبوع الثالث (البعيد بالأجزاء من هنا)",
+   "days": {
+    "sat": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 11
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 10
+     },
+     "baaeed": {
+      "unit": "juz",
+      "value": 1
+     },
+     "name": "السبت"
+    },
+    "sun": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 12
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 11
+     },
+     "baaeed": {
+      "unit": "juz",
+      "value": 2
+     },
+     "name": "الأحد"
+    },
+    "mon": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 13
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 12
+     },
+     "baaeed": {
+      "unit": "juz",
+      "value": 3
+     },
+     "name": "الاثنين"
+    },
+    "tue": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 14
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 13
+     },
+     "baaeed": {
+      "unit": "juz",
+      "value": 4
+     },
+     "name": "الثلاثاء"
+    },
+    "wed": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 15
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 14
+     },
+     "baaeed": {
+      "unit": "juz",
+      "value": 5
+     },
+     "name": "الأربعاء"
+    },
+    "thu": {
+     "special": "سرد تراكمي",
+     "msg": "سرد تراكمي لنصاب الأسبوع",
+     "name": "الخميس"
+    },
+    "fri": {
+     "special": "أجازة",
+     "msg": "الجمعة — أجازة 🌸 يوم راحة، مفيش ورد النهاردة.",
+     "name": "الجمعة"
+    }
+   }
+  },
+  "4": {
+   "title": "الأسبوع الرابع",
+   "source": "كتاب «خطة تثبيت ختمة في ٣ أشهر» — صفحة الأسبوع الرابع (الكتاب فيه سهو: جزء ١ و٢ مكان ٩ و١٠، اتصحح)",
+   "days": {
+    "sat": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 16
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 15
+     },
+     "baaeed": {
+      "unit": "juz",
+      "value": 6
+     },
+     "name": "السبت"
+    },
+    "sun": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 17
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 16
+     },
+     "baaeed": {
+      "unit": "juz",
+      "value": 7
+     },
+     "name": "الأحد"
+    },
+    "mon": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 18
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 17
+     },
+     "baaeed": {
+      "unit": "juz",
+      "value": 8
+     },
+     "name": "الاثنين"
+    },
+    "tue": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 19
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 18
+     },
+     "baaeed": {
+      "unit": "juz",
+      "value": 9
+     },
+     "name": "الثلاثاء"
+    },
+    "wed": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 20
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 19
+     },
+     "baaeed": {
+      "unit": "juz",
+      "value": 10
+     },
+     "name": "الأربعاء"
+    },
+    "thu": {
+     "special": "يوم الهمة والاختبار",
+     "msg": "يوم الهمة والاختبار",
+     "name": "الخميس"
+    },
+    "fri": {
+     "special": "أجازة",
+     "msg": "الجمعة — أجازة 🌸 يوم راحة، مفيش ورد النهاردة.",
+     "name": "الجمعة"
+    }
+   }
+  },
+  "5": {
+   "title": "الأسبوع الخامس",
+   "source": "الخطة الحالية زي ما هي (خميسه وسبته لسه محتاجين مطابقة مع الكتاب)",
+   "days": {
+    "sat": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 21
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 20
+     },
+     "baaeed": {
+      "unit": "hizb",
+      "value": 14
+     },
+     "name": "السبت"
+    },
+    "sun": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 22
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 21
+     },
+     "baaeed": {
+      "unit": "hizb",
+      "value": 15
+     },
+     "name": "الأحد"
+    },
+    "mon": {
      "hifz": {
       "unit": "hizb",
       "value": 23
@@ -404,10 +805,10 @@
      "baaeed": {
       "unit": "hizb",
       "value": 16
-     }
+     },
+     "name": "الاثنين"
     },
     "tue": {
-     "name": "الثلاثاء",
      "hifz": {
       "unit": "hizb",
       "value": 24
@@ -419,10 +820,10 @@
      "baaeed": {
       "unit": "hizb",
       "value": 17
-     }
+     },
+     "name": "الثلاثاء"
     },
     "wed": {
-     "name": "الأربعاء",
      "hifz": {
       "unit": "hizb",
       "value": 25
@@ -434,19 +835,20 @@
      "baaeed": {
       "unit": "hizb",
       "value": 18
-     }
+     },
+     "name": "الأربعاء"
     },
     "thu": {
-     "name": "الخميس",
      "special": "همة",
-     "msg": "يوم الهمة"
+     "msg": "يوم الهمة",
+     "name": "الخميس"
     },
     "fri": {
-     "name": "الجمعة",
      "special": "أجازة",
-     "msg": "الجمعة — أجازة 🌸 يوم راحة، مفيش ورد النهاردة."
+     "msg": "الجمعة — أجازة 🌸 يوم راحة، مفيش ورد النهاردة.",
+     "name": "الجمعة"
     }
    }
   }
  }
-}
+     }
