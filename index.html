@@ -15,7 +15,7 @@ if(!A.getItem('hizbLang'))A.setItem('hizbLang','ar');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6c93a">
-<meta name="build" content="b38">
+<meta name="build" content="b42">
 <link rel="manifest" href="manifest.webmanifest">
 <title>جدول الراسخات</title>
 <style>
@@ -1586,6 +1586,7 @@ main{padding:10px 12px 90px}
 #wbMain{flex:1;min-width:0;text-align:center;color:#fff}
 #wbNum{font-size:19px;font-weight:900;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #wbSub{font-size:11.5px;font-weight:800;opacity:.85;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wbBack{margin-top:5px;background:#fffdf6;color:#5a2b8c;border:0;border-radius:999px;font-family:inherit;font-weight:900;font-size:11px;padding:3px 10px;min-height:26px;box-shadow:0 2px 0 rgba(0,0,0,.15)}
 #setwrap{margin-top:16px}
 #setTgl{width:100%;background:#fff;border:2px dashed var(--pink);color:var(--pur);min-height:46px;border-radius:14px;font-weight:900;font-size:14px}
 #setbody{padding:8px 2px 0}
@@ -1646,6 +1647,7 @@ main{padding:10px 12px 90px}
   #wkbar .wbBtn{min-width:clamp(32px,4.8vh,44px);min-height:clamp(32px,4.8vh,44px);font-size:clamp(15px,2.2vh,20px)}
   #wbNum{font-size:clamp(13px,1.9vh,19px)}
   #wbSub{font-size:clamp(9px,1.3vh,11.5px);margin-top:0}
+  #wbBack{font-size:clamp(9px,1.35vh,11px);min-height:clamp(20px,3vh,26px);margin-top:clamp(1px,.5vh,5px);padding:2px 8px}
   .daynav{padding:clamp(3px,0.8vh,8px) 8px;margin:clamp(2px,0.6vh,8px) 0 clamp(2px,0.5vh,4px);border-radius:14px;gap:6px}
   .daynav h1{font-size:clamp(12.5px,1.9vh,17px)}
   .dbtn{min-width:clamp(30px,4.4vh,40px);min-height:clamp(30px,4.4vh,40px);font-size:clamp(14px,2.1vh,19px)}
@@ -1678,12 +1680,14 @@ main{padding:10px 12px 90px}
 #trbar .trsk{flex:0 0 auto;min-width:34px;min-height:34px;font-size:14px;border-radius:10px;background:#fff;border:2px solid var(--pink);color:var(--pur);font-family:inherit}
 #trbar .trseek{flex:1 1 auto;min-width:0;height:20px;accent-color:var(--teal);margin:0}
 #trbar .trtime{flex:0 0 auto;font-size:10px;font-weight:900;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+#trbar .trimg{flex:0 0 auto;min-width:34px;min-height:34px;font-size:15px;border-radius:10px;background:#e6f7f3;border:2px solid #bfe9e0;color:var(--teal2);font-family:inherit;padding:0}
 #wkdrawer .wkh+#trbar{margin:0 0 8px}
 @media (max-width:759px){
   #trbar{padding:3px 5px;gap:4px;margin-top:2px}
   #trbar .trplay{min-height:clamp(26px,4vh,34px);font-size:clamp(12px,1.7vh,14px);padding:0 8px}
   #trbar .trsk{min-width:clamp(26px,4vh,34px);min-height:clamp(26px,4vh,34px);font-size:clamp(12px,1.8vh,14px)}
   #trbar .trtime{font-size:clamp(9px,1.25vh,11px)}
+  #trbar .trimg{min-width:clamp(26px,4vh,34px);min-height:clamp(26px,4vh,34px);font-size:clamp(12px,1.8vh,15px)}
 }
 </style>
 <script>
@@ -1707,6 +1711,15 @@ main{padding:10px 12px 90px}
     var has=0; for(var q=1;q<=12;q++){ try{ if(weekData(q)) has++ }catch(e){} }
     g('wbSub').textContent='دورة ١٢ أسبوع · فيه جدول لـ'+ar(has)+' أسابيع';
     g('wbPrev').disabled=(n<=1); g('wbNext').disabled=(n>=12);
+    var cw=(typeof WEEKS!=='undefined'&&WEEKS&&WEEKS.current)?WEEKS.current:n;
+    var bw=g('wbBack');
+    if(!bw){
+      bw=document.createElement('button'); bw.type='button'; bw.id='wbBack';
+      bw.textContent='\u21a9 ارجع للأسبوع الحالي';
+      bw.onclick=function(){ goWeek((typeof WEEKS!=='undefined'&&WEEKS&&WEEKS.current)||1) };
+      var mm=g('wbMain'); if(mm) mm.appendChild(bw);
+    }
+    bw.style.display=(n===cw)?'none':'';
   }
   function goWeek(n){
     if(n<1||n>12) return;
@@ -1755,13 +1768,15 @@ main{padding:10px 12px 90px}
     document.querySelectorAll('#parts .prpt').forEach(function(b){ var m=b.textContent.match(/[0-9٠-٩]+/); b.innerHTML='<small>تكرار</small><b>🔁 '+repLabel(m?m[0]:'1')+'</b>' });
   }
   var trSlot='', trIdx=-1;
-  function trMake(){
+  function trMake(withImg){
     var b=document.createElement('div'); b.id='trbar';
-    b.innerHTML='<button type="button" class="trplay" aria-label="تشغيل/إيقاف">\u25b6</button>'+
+    var h='<button type="button" class="trplay" aria-label="تشغيل/إيقاف">\u25b6</button>'+
       '<button type="button" class="trsk tprev" aria-label="السابق">\u23ee</button>'+
       '<input type="range" class="trseek" min="0" max="1000" value="0" aria-label="شريط التقديم">'+
       '<span class="trtime">0:00 / 0:00</span>'+
       '<button type="button" class="trsk tnext" aria-label="التالي">\u23ed</button>';
+    if(withImg) h+='<button type="button" class="trimg" aria-label="فتح المصحف">\uD83D\uDCD6</button>';
+    b.innerHTML=h;
     return b;
   }
   function trSync(){
@@ -1778,30 +1793,33 @@ main{padding:10px 12px 90px}
     for(var q=0;q<cards.length;q++){ if(cards[q].classList.contains('on')) trIdx=q }
     if(trIdx>=cards.length) trIdx=-1;
     var card=(trIdx>=0&&cards[trIdx])?cards[trIdx]:null;
-    var playingNow=!!(window.audio&&!window.audio.paused);
-    var slot=open?'drawer':(card?'card'+trIdx:((playingNow&&cards.length)?'top':''));
+    var slot=card?('card'+trIdx):'';
     if(slot!==trSlot){
       var old=document.querySelectorAll('#trbar'); for(var q=0;q<old.length;q++){ old[q].remove() }
       document.querySelectorAll('#parts .pacts').forEach(function(a){ a.style.display=''; [].forEach.call(a.children,function(ch){ ch.style.display='' }) });
+      document.querySelectorAll('#parts .pacts .img').forEach(function(a){ a.style.display='' });
       trSlot=slot;
       if(slot==='drawer'){
-        var head=dr.querySelector('.wkh'); var b=trMake();
+        var head=dr.querySelector('.wkh'); var b=trMake(true);
         if(head&&head.parentNode){ head.parentNode.insertBefore(b, head.nextSibling) } else { dr.insertBefore(b, dr.firstChild) }
-      } else if(slot==='top'){
-        var pr=g('parts'); if(pr){ pr.insertBefore(trMake(), pr.firstChild) }
       } else if(slot){
         var acts=card.querySelector('.pacts');
-        if(acts){
-          [].forEach.call(acts.children,function(ch){ ch.style.display='none' });
-          var tb=trMake(); tb.style.cssText='flex:0 0 100%;grid-column:1 / -1;width:100%;max-width:100%;min-width:0;margin:0;box-sizing:border-box'; acts.appendChild(tb)
-        } else { card.appendChild(trMake()) }
+        var tb=trMake(true); tb.style.cssText='width:100%;max-width:100%;min-width:0;margin:0;box-sizing:border-box;justify-self:stretch;align-self:stretch;grid-column:1 / -1';
+        var im0=card.querySelector('.pacts .img'); if(im0) im0.style.display='none';
+        if(acts){ acts.parentNode.insertBefore(tb, acts) } else { card.appendChild(tb) }
       }
     }
     trSync();
   }
   document.addEventListener('click',function(e){
-    var t=e.target.closest?e.target.closest('.trplay,.tprev,.tnext'):null; if(!t) return;
+    var t=e.target.closest?e.target.closest('.trplay,.tprev,.tnext,.trimg'):null; if(!t) return;
     e.preventDefault(); e.stopPropagation();
+    if(t.classList.contains('trimg')){
+      var hc=t.closest('.part')||document.querySelectorAll('#parts .part')[trIdx];
+      if(!hc) return;
+      var im=hc?hc.querySelector('.img'):null; if(im) im.click();
+      return;
+    }
     var id=t.classList.contains('trplay')?'play':(t.classList.contains('tprev')?'prev':'next');
     var el=document.getElementById(id); if(el) el.click();
     setTimeout(function(){ try{ trSync(); trPlace() }catch(x){} },120);
