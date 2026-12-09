@@ -1562,7 +1562,7 @@ function closeWeeks(noHist){
   var wasOpen=!!(d && d.classList.contains('open'));
   if(d)d.classList.remove('open'); if(m)m.classList.remove('on');
   var st=history.state||{};
-  if(!noHist && wasOpen && st.view && st.view!=='day'){ try{ history.back() }catch(e){} }
+  if(!noHist && wasOpen && st.view && st.view!=='day' && st.view!=='week'){ try{ history.back() }catch(e){} }
 }
 (function(){
   var h=document.getElementById('wkHandle'); if(h) h.onclick=function(){ openWeeks() };
