@@ -513,7 +513,7 @@ function loadSeg(play){
   var sg=segs[segIdx]; if(!sg) return;
   verses=versesFor(sg.h,sg.m); singleSrc=MEDIA+('h'+sg.h+'.mp3'); idx=startIdx(verses,sg.h);
   audio.dataset.src='';
-  if(play){ playing=true; playVerse(0) }
+  if(play){ playing=true; playVerse(idx) }
 }
 audio.addEventListener('ended',function(){
   if(single && segs.length && segIdx+1<segs.length && idx+1>=verses.length){ segIdx++; chainOn(); loadSeg(true); return }
