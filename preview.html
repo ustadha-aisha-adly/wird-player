@@ -1670,6 +1670,21 @@ main{padding:10px 12px 90px}
   #playall select{min-height:clamp(38px,5.6vh,50px);font-size:clamp(12px,1.7vh,15px)}
   #setwrap{margin-top:clamp(8px,1.6vh,16px)}
 }
+
+/* b38: transport lives inside the playing card (one line, no speed/repeat) */
+#topbar #speed,#topbar #rep{display:none}
+#cardplay{display:flex;align-items:center;gap:6px;width:100%;margin-top:2px;background:#f1fbf8;border:2px solid #bfe9e0;border-radius:12px;padding:4px 6px}
+#cardplay #play{flex:0 0 auto;min-height:34px;padding:0 12px;font-size:13px;border-radius:10px;box-shadow:none}
+#cardplay #prev,#cardplay #next{flex:0 0 auto;min-width:34px;min-height:34px;font-size:14px;border-radius:10px;background:#fff;border:2px solid var(--pink);color:var(--pur)}
+#cardplay #seekrow{flex:1 1 auto;min-width:0;margin:0;gap:4px}
+#cardplay #seek{height:20px}
+#cardplay #seektxt{font-size:10px}
+@media (max-width:759px){
+  #cardplay{padding:3px 5px;gap:4px}
+  #cardplay #play{min-height:clamp(26px,4vh,34px);font-size:clamp(11px,1.6vh,13px);padding:0 8px}
+  #cardplay #prev,#cardplay #next{min-width:clamp(26px,4vh,34px);min-height:clamp(26px,4vh,34px);font-size:clamp(12px,1.8vh,14px)}
+  #cardplay #seektxt{font-size:clamp(9px,1.25vh,11px)}
+}
 </style>
 <script>
 (function(){
@@ -1739,21 +1754,40 @@ main{padding:10px 12px 90px}
     document.querySelectorAll('#parts .pspd').forEach(function(b){ var v=b.textContent.replace(/[^0-9.×]/g,'')||'1×'; b.innerHTML='<small>سرعة</small><b>⏱ '+v+'</b>' });
     document.querySelectorAll('#parts .prpt').forEach(function(b){ var m=b.textContent.match(/[0-9٠-٩]+/); b.innerHTML='<small>تكرار</small><b>🔁 '+repLabel(m?m[0]:'1')+'</b>' });
   }
+  function transportNodes(){ return {play:g('play'),prev:g('prev'),next:g('next'),sr:g('seekrow')} }
+  function restoreTransport(){
+    var tb=g('topbar'); if(!tb) return; var ctl=tb.querySelector('.ctl'); var n=transportNodes();
+    if(ctl){ if(n.play) ctl.appendChild(n.play); if(n.prev) ctl.appendChild(n.prev); if(n.next) ctl.appendChild(n.next) }
+    if(n.sr) tb.appendChild(n.sr);
+  }
+  function inlineTransport(){
+    var tb=g('topbar'); if(!tb) return;
+    var old=document.querySelectorAll('#cardplay'); for(var q=0;q<old.length;q++){ old[q].remove() }
+    var cards=[].slice.call(document.querySelectorAll('#parts .part'));
+    var c=(typeof cur!=='undefined')?cur:-1;
+    var active=(c>=0 && cards[c])?cards[c]:null;
+    var n=transportNodes(); if(!n.play||!n.sr) return;
+    if(!active){ restoreTransport(); return }
+    var bar=document.createElement('div'); bar.id='cardplay';
+    bar.appendChild(n.play); if(n.prev) bar.appendChild(n.prev); if(n.next) bar.appendChild(n.next); bar.appendChild(n.sr);
+    var acts=active.querySelector('.pacts');
+    if(acts){ acts.style.display='none'; acts.parentNode.insertBefore(bar, acts.nextSibling) } else { active.appendChild(bar) }
+  }
   var _rp0=window.renderParts;
-  window.renderParts=function(){ var r=_rp0.apply(null,arguments); try{ relabel() }catch(e){}; return r };
+  window.renderParts=function(){
+    try{ restoreTransport() }catch(e){}
+    var r=_rp0.apply(null,arguments);
+    try{ relabel() }catch(e){}
+    try{ inlineTransport() }catch(e){}
+    return r
+  };
+  try{ ['play','pause','ended'].forEach(function(ev){ audio.addEventListener(ev,function(){ setTimeout(function(){ try{ inlineTransport() }catch(e){} },60) }) }) }catch(e){}
+  setTimeout(function(){ try{ inlineTransport() }catch(e){} },700);
   setTimeout(function(){ try{ relabel() }catch(e){} },650);
   function sideSync(){ var d=g('wkdrawer'); document.body.classList.toggle('wkside', !!(d&&d.classList.contains('open')) && innerWidth>=760) }
   var _ow2=window.openWeeks; window.openWeeks=function(){ var r=_ow2.apply(null,arguments); sideSync(); return r };
   var _cw2=window.closeWeeks; window.closeWeeks=function(){ var r=_cw2.apply(null,arguments); sideSync(); return r };
   window.addEventListener('resize',sideSync);
-  // b39: transport bar shows itself while audio is playing
-  (function(){
-    var tb=g('topbar'); if(!tb||typeof audio==='undefined') return;
-    function showBar(){ tb.classList.remove('mini') }
-    function hideBar(){ try{ tb.classList.toggle('mini',!!barMini) }catch(e){} }
-    ['play','playing'].forEach(function(ev){ audio.addEventListener(ev,showBar) });
-    ['pause','ended'].forEach(function(ev){ audio.addEventListener(ev,hideBar) });
-  })();
 })();
 </script>
 </body>
