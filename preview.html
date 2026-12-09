@@ -15,7 +15,7 @@ if(!A.getItem('hizbLang'))A.setItem('hizbLang','ar');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6c93a">
-<meta name="build" content="b35p7">
+<meta name="build" content="b36">
 <link rel="manifest" href="manifest.webmanifest">
 <title>جدول الراسخات</title>
 <style>
@@ -1547,6 +1547,93 @@ function closeWeeks(noHist){
   var cb=document.getElementById('wkCurBtn'); if(cb) cb.onclick=function(){ if(WEEKS) useWeek(WEEKS.current||1); closeWeeks() };
 })();
 
+</script>
+<style>
+/* ==== redesign overrides ==== */
+body:not(.imgopen) #back{display:none}
+main{padding:10px 12px 90px}
+.daynav{margin:8px 0 4px}
+#daySub{font-size:12.5px;margin:0 0 6px}
+#wkbar{display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,#6b35a3,#5a2b8c);border-radius:18px;padding:8px 10px;margin:6px 0 10px;box-shadow:0 4px 0 #3f1d63}
+#wkbar .wbBtn{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:12px;min-width:44px;min-height:44px;font-size:20px;font-weight:900;line-height:1;padding:0}
+#wkbar .wbBtn[disabled]{opacity:.35}
+#wbMain{flex:1;min-width:0;text-align:center;color:#fff}
+#wbNum{font-size:19px;font-weight:900;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wbSub{font-size:11.5px;font-weight:800;opacity:.85;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#setwrap{margin-top:16px}
+#setTgl{width:100%;background:#fff;border:2px dashed var(--pink);color:var(--pur);min-height:46px;border-radius:14px;font-weight:900;font-size:14px}
+#setbody{padding:8px 2px 0}
+#setbody #aoonly{justify-content:flex-start;margin:6px 0 4px}
+#setbody #cacheline,#setbody #hits{text-align:start;margin:2px 0}
+#wkdrawer{transition:transform .24s ease,top .18s ease,height .18s ease}
+#wkMask{transition:top .18s ease}
+
+/* b36: one card, three task rows */
+#parts{display:block;background:#fff;border:2px solid var(--pink);border-radius:18px;padding:4px 8px}
+.part{display:grid;grid-template-columns:1fr auto;grid-template-areas:"head head" "hizb cnt" "acts acts";gap:5px 8px;align-items:center;border:0;border-bottom:1px dashed #f3dcea;border-radius:0;padding:10px 4px;text-align:right;background:transparent}
+.part:last-child{border-bottom:0}
+.part.on{background:#f1fbf8;border-radius:14px}
+.ptop{grid-area:head;justify-content:flex-start;gap:8px}
+.pnum{width:24px;height:24px;flex:0 0 24px;font-size:12px}
+.pname{font-size:16px}
+.phizb{grid-area:hizb;justify-self:start;font-size:13px;padding:1px 9px}
+.cntrow{grid-area:cnt;justify-self:end;display:flex;align-items:center;gap:6px}
+.cntbtn{min-width:38px;min-height:38px;font-size:18px}
+.cntnum{font-size:14px;font-weight:900}
+.pacts{grid-area:acts;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}
+.pacts>button{min-height:44px;font-size:16px}
+.off{position:static;margin-top:2px;grid-column:1/-1}
+</style>
+<script>
+(function(){
+  var g=function(i){return document.getElementById(i)};
+  try{ barMini=true; applyBar(); localStorage.removeItem('barmini') }catch(e){}
+
+  var ORD=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر'];
+  var main=document.querySelector('main');
+  var bar=document.createElement('div'); bar.id='wkbar';
+  bar.innerHTML='<button type="button" class="wbBtn" id="wbPrev" aria-label="الأسبوع السابق">‹</button>'+
+    '<div id="wbMain"><div id="wbNum">…</div><div id="wbSub"></div></div>'+
+    '<button type="button" class="wbBtn" id="wbNext" aria-label="الأسبوع التالي">›</button>';
+  var anchor=g('parts');
+  main.insertBefore(bar, anchor);
+
+  function curWeek(){ var n=(typeof WEEK!=='undefined'&&WEEK!=null)?WEEK:((WEEKS&&WEEKS.current)||1); return n }
+  function paintWeek(){
+    var n=curWeek();
+    g('wbNum').textContent='الأسبوع '+(ORD[n-1]||ar(n));
+    var has=0; for(var q=1;q<=12;q++){ try{ if(weekData(q)) has++ }catch(e){} }
+    g('wbSub').textContent='دورة ١٢ أسبوع · فيه جدول لـ'+ar(has)+' أسابيع';
+    g('wbPrev').disabled=(n<=1); g('wbNext').disabled=(n>=12);
+  }
+  function goWeek(n){
+    if(n<1||n>12) return;
+    try{ MENUW=n; useWeek(n); replaceView({view:'day',day:CURK,week:n}); drawWeeks(); paintWeek() }catch(e){}
+  }
+  g('wbPrev').onclick=function(){ goWeek(curWeek()-1) };
+  g('wbNext').onclick=function(){ goWeek(curWeek()+1) };
+
+  var _sd=window.showDay;
+  window.showDay=function(){ var r=_sd.apply(null,arguments); try{ paintWeek() }catch(e){}; return r };
+  setTimeout(function(){ try{ paintWeek() }catch(e){} },600);
+
+  var sw=document.createElement('div'); sw.id='setwrap';
+  sw.innerHTML='<button type="button" id="setTgl" aria-expanded="false">⚙ التنزيل والتخزين</button><div id="setbody" hidden></div>';
+  main.appendChild(sw);
+  var sb=g('setbody');
+  ['aoonly','cacheline','hits'].forEach(function(id){ var e=g(id); if(e) sb.appendChild(e) });
+  g('setTgl').onclick=function(){ var hid=sb.hasAttribute('hidden'); if(hid){ sb.removeAttribute('hidden') } else { sb.setAttribute('hidden','') } this.setAttribute('aria-expanded',hid?'true':'false') };
+
+  var _ow=window.openWeeks;
+  window.openWeeks=function(){
+    var tb=g('topbar'), d=g('wkdrawer'), m=g('wkMask');
+    var r=tb.getBoundingClientRect(); var h=Math.round(r.bottom);
+    if(!(h>10)) h=tb.offsetHeight||0; if(h<0) h=0;
+    d.style.top=h+'px'; d.style.height='calc(100% - '+h+'px)';
+    if(m) m.style.top=h+'px';
+    return _ow.apply(null,arguments);
+  };
+})();
 </script>
 </body>
 </html>
