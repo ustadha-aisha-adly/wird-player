@@ -15,7 +15,7 @@ if(!A.getItem('hizbLang'))A.setItem('hizbLang','ar');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6c93a">
-<meta name="build" content="b33">
+<meta name="build" content="b34">
 <link rel="manifest" href="manifest.webmanifest">
 <title>جدول الراسخات</title>
 <style>
@@ -193,9 +193,39 @@ body.hasupd{padding-bottom:96px}
   .sq{width:46px;height:46px}
   #playall select{min-height:46px;font-size:14px}
 }
+
+/* ==== شريط الأسابيع (جانبي) ==== */
+#wkHandle{position:fixed;top:112px;right:0;z-index:70;background:var(--pur);color:#fff;border:0;border-radius:14px 0 0 14px;padding:14px 7px;font-size:12px;font-weight:900;letter-spacing:1px;writing-mode:vertical-rl;box-shadow:0 4px 14px rgba(90,43,140,.28)}
+#wkMask{position:fixed;inset:0;background:rgba(42,34,51,.38);z-index:75;display:none}
+#wkMask.on{display:block}
+#wkdrawer{position:fixed;top:0;right:0;height:100%;width:min(80vw,320px);background:#fffdf6;border-left:3px solid var(--yel);box-shadow:-10px 0 26px rgba(90,43,140,.20);z-index:80;transform:translateX(105%);transition:transform .24s ease;padding:14px 12px 26px;overflow-y:auto}
+#wkdrawer.open{transform:none}
+.wkh{display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:900;color:var(--pur);margin:2px 2px 12px}
+.wkx{background:#fff;border:2px solid var(--pink);color:var(--pur);border-radius:12px;width:38px;height:38px;font-size:16px;font-weight:900}
+.wkcur{width:100%;background:var(--teal);color:#fff;border:0;border-radius:16px;padding:13px 10px;font-size:15px;font-weight:900;box-shadow:0 3px 0 var(--teal2);display:flex;align-items:center;justify-content:center;gap:8px}
+.wkcur .n{background:rgba(255,255,255,.26);border-radius:999px;padding:1px 10px;font-size:14px}
+.wkcur[aria-current="true"]{outline:3px solid var(--yel);outline-offset:2px}
+.wklabel{font-size:12px;font-weight:900;color:var(--mute);margin:16px 2px 8px}
+.wkgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.wknum{aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:#fff;border:2px solid var(--pink);color:var(--pur);border-radius:18px;font-size:20px;font-weight:900;line-height:1}
+.wknum small{font-size:10px;font-weight:800;color:var(--mute)}
+.wknum.empty{opacity:.5;border-style:dashed}
+.wknum[aria-current="true"]{background:var(--pur);color:#fff;border-color:var(--pur);box-shadow:0 3px 0 #3f1d63}
+.wknum[aria-current="true"] small{color:#f3e9ff}
+#pvBadge{position:fixed;left:8px;bottom:8px;z-index:90;background:#2a2233;color:#ffe9a8;font-size:11px;font-weight:900;padding:6px 10px;border-radius:999px;opacity:.9}
 </style>
 </head>
 <body>
+<button id="wkHandle" aria-label="الأسابيع">الأسابيع</button>
+<div id="wkMask"></div>
+<aside id="wkdrawer" aria-label="شريط الأسابيع">
+  <div class="wkh"><span>الأسابيع</span><button class="wkx" id="wkClose" aria-label="قفل">✕</button></div>
+  <button class="wkcur" id="wkCurBtn" data-w="cur">الأسبوع الحالي <span class="n" id="wkCurNum">٥</span></button>
+  <div class="wklabel">دورة ١٢ أسبوع</div>
+  <div class="wkgrid" id="wkGrid"></div>
+</aside>
+<div id="pvBadge">معاينة — مش النسخة المنشورة</div>
+
 
 <div id="topbar">
   <div class="tbrow">
@@ -833,16 +863,28 @@ function showDay(k,push){
   CURK=k;
   if(push!==false && ((history.state&&history.state.day)!==k)){ try{ history.pushState({day:k},'','#'+k) }catch(e){} }
 }
-fetch('plan.json?cb='+Date.now()).then(function(r){return r.json()}).then(function(j){
-  plan=j;
+var WEEKS=null, WEEK=null;
+function weekData(n){ if(!WEEKS||!WEEKS.weeks) return null; var w=WEEKS.weeks[String(n)]; return (w&&w.days)?w:null }
+function useWeek(n,initial,j){
+  if(n!=null){ WEEK=n; plan=weekData(n)||{days:{}} } else { WEEK=null; plan=j||{days:{}} }
   var t=new Date(); var map={0:'sun',1:'mon',2:'tue',3:'wed',4:'thu',5:'fri',6:'sat'};
-  var k=map[t.getDay()], d=j.days[k]||{};
-  TODAYK=k; try{ history.replaceState({day:k},'','#'+k) }catch(e){}
+  var k=map[t.getDay()]; TODAYK=k;
+  try{ history.replaceState({day:k,week:WEEK},'','#'+k) }catch(e){}
   showDay(k,false);
-  thuLoad(); renderWeek(); updateCacheLine(); applyBar(); healOffline(); if(thuTimers.some(function(t){return t.end})) thuInt=setInterval(thuTick,500);
-}).catch(function(){
-  document.getElementById('daySub').textContent='تعذّر تحميل خطة الأسبوع (plan.json)';
-});
+  if(!plan.days || !Object.keys(plan.days).length){
+    document.getElementById('daySub').textContent='الأسبوع '+(n!=null?ar(n):'')+' لسه من غير جدول — مستنيين ملف الأسابيع';
+  }
+  thuLoad(); renderWeek(); updateCacheLine(); applyBar(); healOffline(); drawWeeks();
+}
+function bootPlan(){
+  fetch('weeks.json?cb='+Date.now()).then(function(r){ if(!r.ok) throw new Error('noweeks'); return r.json() })
+   .then(function(w){ WEEKS=w; useWeek(w.current||1,true) })
+   .catch(function(){
+     fetch('plan.json?cb='+Date.now()).then(function(r){return r.json()}).then(function(j){ WEEKS=null; useWeek(null,true,j) })
+      .catch(function(){ document.getElementById('daySub').textContent='تعذّر تحميل خطة الأسبوع (plan.json)' });
+   });
+}
+bootPlan();
 
 async function healOffline(){
   if(!window.caches || !plan) return;
@@ -990,6 +1032,7 @@ function renderWeek(){
       if(dk==='thu'){
         var dt0=document.createElement('td'); dt0.textContent=DAYAR[dk]; tr.appendChild(dt0);
         var td1=document.createElement('td'); td1.colSpan=3;
+        if(dd.special){ var lb=document.createElement('div'); lb.className='thuspec'; lb.style.cssText='font:700 13px/1.5 Tajawal,system-ui,sans-serif;color:#8a5a00;margin:0 0 6px;text-align:center'; lb.textContent=dd.special; td1.appendChild(lb) }
         var row0=document.createElement('div'); row0.className='thurow'; row0.id='thuRow';
         td1.appendChild(row0); tr.appendChild(td1);
       } else {
@@ -1186,6 +1229,35 @@ if('serviceWorker' in navigator){
     }).catch(function(){});
   }catch(e){}
 })();
+
+/* ==== شريط الأسابيع ==== */
+function drawWeeks(){
+  var g=document.getElementById('wkGrid'); if(!g) return;
+  g.innerHTML='';
+  var cur=(WEEKS&&WEEKS.current)||1;
+  for(var i=1;i<=12;i++){
+    var b=document.createElement('button');
+    var has=!!weekData(i);
+    b.className='wknum'+(has?'':' empty');
+    b.setAttribute('data-w',String(i));
+    b.innerHTML='<span>'+ar(i)+'</span><small>'+(has?'فيه جدول':'فاضي')+'</small>';
+    if(WEEK===i) b.setAttribute('aria-current','true');
+    b.onclick=(function(n){ return function(){ useWeek(n); closeWeeks() } })(i);
+    g.appendChild(b);
+  }
+  var cn=document.getElementById('wkCurNum'); if(cn) cn.textContent=ar(cur);
+  var cb=document.getElementById('wkCurBtn');
+  if(cb){ cb.setAttribute('data-w',String(cur)); cb.setAttribute('aria-current',(WEEK===cur)?'true':'false') }
+}
+function openWeeks(){ var d=document.getElementById('wkdrawer'),m=document.getElementById('wkMask'); drawWeeks(); if(d)d.classList.add('open'); if(m)m.classList.add('on') }
+function closeWeeks(){ var d=document.getElementById('wkdrawer'),m=document.getElementById('wkMask'); if(d)d.classList.remove('open'); if(m)m.classList.remove('on') }
+(function(){
+  var h=document.getElementById('wkHandle'); if(h) h.onclick=openWeeks;
+  var x=document.getElementById('wkClose'); if(x) x.onclick=closeWeeks;
+  var m=document.getElementById('wkMask'); if(m) m.onclick=closeWeeks;
+  var cb=document.getElementById('wkCurBtn'); if(cb) cb.onclick=function(){ if(WEEKS) useWeek(WEEKS.current||1); closeWeeks() };
+})();
+
 </script>
 </body>
 </html>
