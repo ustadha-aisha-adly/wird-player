@@ -15,7 +15,7 @@ if(!A.getItem('hizbLang'))A.setItem('hizbLang','ar');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6c93a">
-<meta name="build" content="b38">
+<meta name="build" content="b39">
 <link rel="manifest" href="manifest.webmanifest">
 <title>جدول الراسخات</title>
 <style>
@@ -1678,12 +1678,14 @@ main{padding:10px 12px 90px}
 #trbar .trsk{flex:0 0 auto;min-width:34px;min-height:34px;font-size:14px;border-radius:10px;background:#fff;border:2px solid var(--pink);color:var(--pur);font-family:inherit}
 #trbar .trseek{flex:1 1 auto;min-width:0;height:20px;accent-color:var(--teal);margin:0}
 #trbar .trtime{flex:0 0 auto;font-size:10px;font-weight:900;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+#trbar .trimg{flex:0 0 auto;min-width:34px;min-height:34px;font-size:15px;border-radius:10px;background:#e6f7f3;border:2px solid #bfe9e0;color:var(--teal2);font-family:inherit;padding:0}
 #wkdrawer .wkh+#trbar{margin:0 0 8px}
 @media (max-width:759px){
   #trbar{padding:3px 5px;gap:4px;margin-top:2px}
   #trbar .trplay{min-height:clamp(26px,4vh,34px);font-size:clamp(12px,1.7vh,14px);padding:0 8px}
   #trbar .trsk{min-width:clamp(26px,4vh,34px);min-height:clamp(26px,4vh,34px);font-size:clamp(12px,1.8vh,14px)}
   #trbar .trtime{font-size:clamp(9px,1.25vh,11px)}
+  #trbar .trimg{min-width:clamp(26px,4vh,34px);min-height:clamp(26px,4vh,34px);font-size:clamp(12px,1.8vh,15px)}
 }
 </style>
 <script>
@@ -1761,7 +1763,8 @@ main{padding:10px 12px 90px}
       '<button type="button" class="trsk tprev" aria-label="السابق">\u23ee</button>'+
       '<input type="range" class="trseek" min="0" max="1000" value="0" aria-label="شريط التقديم">'+
       '<span class="trtime">0:00 / 0:00</span>'+
-      '<button type="button" class="trsk tnext" aria-label="التالي">\u23ed</button>';
+      '<button type="button" class="trsk tnext" aria-label="التالي">\u23ed</button>'+
+      '<button type="button" class="trimg" aria-label="قراءة الحزب">\uD83D\uDCD6</button>';
     return b;
   }
   function trSync(){
@@ -1800,8 +1803,13 @@ main{padding:10px 12px 90px}
     trSync();
   }
   document.addEventListener('click',function(e){
-    var t=e.target.closest?e.target.closest('.trplay,.tprev,.tnext'):null; if(!t) return;
+    var t=e.target.closest?e.target.closest('.trplay,.tprev,.tnext,.trimg'):null; if(!t) return;
     e.preventDefault(); e.stopPropagation();
+    if(t.classList.contains('trimg')){
+      var hc=t.closest('.part')||document.querySelectorAll('#parts .part')[trIdx];
+      var im=hc?hc.querySelector('.img'):null; if(im) im.click();
+      return;
+    }
     var id=t.classList.contains('trplay')?'play':(t.classList.contains('tprev')?'prev':'next');
     var el=document.getElementById(id); if(el) el.click();
     setTimeout(function(){ try{ trSync(); trPlace() }catch(x){} },120);
