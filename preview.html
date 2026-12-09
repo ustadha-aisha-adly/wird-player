@@ -1782,7 +1782,7 @@ main{padding:10px 12px 90px}
     var slot=open?'drawer':(card?'card'+trIdx:((playingNow&&cards.length)?'top':''));
     if(slot!==trSlot){
       var old=document.querySelectorAll('#trbar'); for(var q=0;q<old.length;q++){ old[q].remove() }
-      document.querySelectorAll('#parts .pacts').forEach(function(a){ a.style.display='' });
+      document.querySelectorAll('#parts .pacts').forEach(function(a){ a.style.display=''; [].forEach.call(a.children,function(ch){ ch.style.display='' }) });
       trSlot=slot;
       if(slot==='drawer'){
         var head=dr.querySelector('.wkh'); var b=trMake();
@@ -1791,7 +1791,10 @@ main{padding:10px 12px 90px}
         var pr=g('parts'); if(pr){ pr.insertBefore(trMake(), pr.firstChild) }
       } else if(slot){
         var acts=card.querySelector('.pacts');
-        if(acts){ acts.style.display='none'; acts.parentNode.insertBefore(trMake(), acts.nextSibling) } else { card.appendChild(trMake()) }
+        if(acts){
+          [].forEach.call(acts.children,function(ch){ ch.style.display='none' });
+          var tb=trMake(); tb.style.flex='1 1 100%'; tb.style.marginTop='0'; acts.appendChild(tb)
+        } else { card.appendChild(trMake()) }
       }
     }
     trSync();
