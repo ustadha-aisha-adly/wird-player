@@ -15,7 +15,7 @@ if(!A.getItem('hizbLang'))A.setItem('hizbLang','ar');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6c93a">
-<meta name="build" content="b35p6">
+<meta name="build" content="b35p7">
 <link rel="manifest" href="manifest.webmanifest">
 <title>جدول الراسخات</title>
 <style>
@@ -857,8 +857,11 @@ document.getElementById('back').onclick=function(){
   if((stb.view && stb.view!=='day') || (stb.day && stb.day!==TODAYK)){ history.back(); return }
   window.scrollTo({top:0,behavior:'smooth'});
 };
+var LASTSUB=false;
 window.addEventListener('popstate',function(e){
   var st=e.state||{};
+  if(!e.state && LASTSUB){ LASTSUB=false; closeWeeks(true); showDay(CURK,false); pushView({view:'day',day:CURK,week:WEEK}); return }
+  LASTSUB=false;
   var ov=document.getElementById('imgov');
   if(ov && ov.classList.contains('open')){ closeImgNow(); if(!st.day || st.day===imgDay) return; }
   if(st.view==='weeks'){ MENUW=null; openWeeks(true); return }
@@ -1525,7 +1528,7 @@ function drawWeeks(){
 function openWeeks(noHist){
   var d=document.getElementById('wkdrawer'),m=document.getElementById('wkMask');
   var wasOpen=!!(d && d.classList.contains('open'));
-  drawWeeks(); if(d)d.classList.add('open'); if(m)m.classList.add('on');
+  drawWeeks(); if(d)d.classList.add('open'); if(m)m.classList.add('on'); LASTSUB=true;
   if(!noHist && !wasOpen){ pushView(MENUW!=null?{view:'week',week:MENUW,day:CURK}:{view:'weeks',week:WEEK,day:CURK}) }
 }
 function closeWeeks(noHist){
@@ -1536,11 +1539,11 @@ function closeWeeks(noHist){
   if(!noHist && wasOpen && st.view && st.view!=='day'){ try{ history.back() }catch(e){} }
 }
 (function(){
-  var h=document.getElementById('wkHandle'); if(h) h.onclick=openWeeks;
+  var h=document.getElementById('wkHandle'); if(h) h.onclick=function(){ openWeeks() };
   var bk=document.getElementById('wkBack'); if(bk) bk.onclick=function(){ MENUW=null; drawWeeks(); replaceView({view:'weeks'}) };
   var bt=document.getElementById('backToday'); if(bt) bt.onclick=function(){ showDay(TODAYK); replaceView({view:'day',day:TODAYK,week:WEEK}) };
-  var x=document.getElementById('wkClose'); if(x) x.onclick=closeWeeks;
-  var m=document.getElementById('wkMask'); if(m) m.onclick=closeWeeks;
+  var x=document.getElementById('wkClose'); if(x) x.onclick=function(){ closeWeeks() };
+  var m=document.getElementById('wkMask'); if(m) m.onclick=function(){ closeWeeks() };
   var cb=document.getElementById('wkCurBtn'); if(cb) cb.onclick=function(){ if(WEEKS) useWeek(WEEKS.current||1); closeWeeks() };
 })();
 
