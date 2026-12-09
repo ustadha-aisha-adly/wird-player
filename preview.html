@@ -1568,6 +1568,17 @@ main{padding:10px 12px 90px}
 #wkdrawer{transition:transform .24s ease,top .18s ease,height .18s ease}
 #wkMask{transition:top .18s ease}
 
+.pspd,.prpt{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;gap:1px}
+.pspd small,.prpt small{font-size:10px;font-weight:800;opacity:.85}
+.pspd b,.prpt b{font-size:13px;font-weight:900}
+.pspd{background:#fff7e0;border-color:#f0d58a;color:#7a5a00}
+.prpt{background:#eef4ff;border-color:#b9cdf3;color:#264f9e;border-style:dashed}
+@media (min-width:760px){
+  body.wkside main{margin-right:400px;margin-left:16px;max-width:none}
+  body.wkside #wkMask{display:none !important}
+  body.wkside #topbar{margin-right:380px}
+}
+
 /* b36: one card, three task rows */
 #parts{display:block;background:#fff;border:2px solid var(--pink);border-radius:18px;padding:4px 8px}
 .part{display:grid;grid-template-columns:1fr auto;grid-template-areas:"head head" "hizb cnt" "acts acts";gap:5px 8px;align-items:center;border:0;border-bottom:1px dashed #f3dcea;border-radius:0;padding:10px 4px;text-align:right;background:transparent}
@@ -1633,6 +1644,18 @@ main{padding:10px 12px 90px}
     if(m) m.style.top=h+'px';
     return _ow.apply(null,arguments);
   };
+
+  function relabel(){
+    document.querySelectorAll('#parts .pspd').forEach(function(b){ var v=b.textContent.replace(/[^0-9.×]/g,'')||'1×'; b.innerHTML='<small>سرعة</small><b>⏱ '+v+'</b>' });
+    document.querySelectorAll('#parts .prpt').forEach(function(b){ var m=b.textContent.match(/[0-9٠-٩]+/); b.innerHTML='<small>تكرار</small><b>🔁 '+(m?m[0]:'1')+' مرات</b>' });
+  }
+  var _rp0=window.renderParts;
+  window.renderParts=function(){ var r=_rp0.apply(null,arguments); try{ relabel() }catch(e){}; return r };
+  setTimeout(function(){ try{ relabel() }catch(e){} },650);
+  function sideSync(){ var d=g('wkdrawer'); document.body.classList.toggle('wkside', !!(d&&d.classList.contains('open')) && innerWidth>=760) }
+  var _ow2=window.openWeeks; window.openWeeks=function(){ var r=_ow2.apply(null,arguments); sideSync(); return r };
+  var _cw2=window.closeWeeks; window.closeWeeks=function(){ var r=_cw2.apply(null,arguments); sideSync(); return r };
+  window.addEventListener('resize',sideSync);
 })();
 </script>
 </body>
