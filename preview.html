@@ -15,7 +15,7 @@ if(!A.getItem('hizbLang'))A.setItem('hizbLang','ar');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6c93a">
-<meta name="build" content="b35p3">
+<meta name="build" content="b35p4">
 <link rel="manifest" href="manifest.webmanifest">
 <title>جدول الراسخات</title>
 <style>
@@ -1308,10 +1308,24 @@ function allHizbs(list){
 function mbOf(b){ var mb=b/1048576; return mb>=100 ? String(Math.round(mb)) : mb.toFixed(0) }
 function sizeOf(hs){
   return Promise.all(hs.map(function(h){ return hszOf(h) })).then(function(sz){
-    var tot=0, unk=0;
-    sz.forEach(function(s){ if(s>0) tot+=s; else unk++ });
-    return {bytes:tot, unknown:unk, hizbs:hs.length};
+    var tot=0, unk=0, have=0;
+    sz.forEach(function(s,i){
+      if(s>0){ tot+=s; if(localStorage.getItem('off.'+hs[i])==='1') have+=s }
+      else unk++;
+    });
+    return {bytes:tot, unknown:unk, hizbs:hs.length, have:have, left:Math.max(0,tot-have)};
   });
+}
+function leftLabel(s){
+  if(!s.bytes) return '';
+  if(s.have>0 && s.left>0) return ' \u00b7 \u0641\u0627\u0636\u0644 '+mbOf(s.left)+' \u0645\u064a\u062c\u0627';
+  if(s.have>0 && s.left<=0) return ' \u00b7 \u2713 \u0645\u062a\u062e\u0632\u0651\u0646';
+  return ' \u00b7 '+mbOf(s.bytes)+' \u0645\u064a\u062c\u0627';
+}
+function noteLine(s){
+  var base = s.have>0 ? (ar(s.hizbs)+' \u062d\u0632\u0628 \u00b7 '+mbOf(s.have)+' \u0645\u064a\u062c\u0627 \u0645\u0646\u0647\u0645 \u0645\u062a\u062e\u0632\u0651\u0646\u0629 \u0639\u0646\u062f\u0643') : (ar(s.hizbs)+' \u062d\u0632\u0628 \u00b7 \u0627\u0644\u062d\u062c\u0645 \u0628\u0627\u0644\u0638\u0628\u0637');
+  if(s.unknown) base += ' \u00b7 + '+ar(s.unknown)+' \u062d\u0632\u0628 \u062d\u062c\u0645\u0647 \u0645\u0634 \u0645\u0639\u0631\u0648\u0641';
+  return base;
 }
 function sizeLine(s){
   var t = s.bytes ? (mbOf(s.bytes)+' \u0645\u064a\u062c\u0627') : '';
@@ -1380,7 +1394,7 @@ function dlWeekAsk(n){
   if(!hs.length){ toast('\u0627\u0644\u0623\u0633\u0628\u0648\u0639 \u062f\u0647 \u0644\u0633\u0647 \u0645\u0646 \u063a\u064a\u0631 \u062c\u062f\u0648\u0644'); return }
   sizeOf(hs).then(function(s){
     askConfirm('\u062a\u0646\u0632\u064a\u0644 \u0627\u0644\u0623\u0633\u0628\u0648\u0639 '+ar(n)+'\u061f',
-      (s.bytes? (mbOf(s.bytes)+' \u0645\u064a\u062c\u0627') : '\u0627\u0644\u062d\u062c\u0645 \u0645\u0634 \u0645\u0639\u0631\u0648\u0641')+(s.unknown? (' + '+ar(s.unknown)+' \u062d\u0632\u0628 \u0645\u0634 \u0645\u0639\u0631\u0648\u0641 \u0627\u0644\u062d\u062c\u0645'):'')+' \u0645\u0646 \u062f\u0627\u062a\u0627 \u0627\u0644\u0645\u0648\u0628\u0627\u064a\u0644\u060c \u0648\u062a\u0642\u062f\u0631\u064a \u062a\u0634\u064a\u0644\u0647 \u0641\u064a \u0623\u064a \u0648\u0642\u062a.',
+      (s.have>0 && s.left>0 ? ('\u0641\u0627\u0636\u0644 '+mbOf(s.left)+' \u0645\u064a\u062c\u0627') : (s.bytes? (mbOf(s.bytes)+' \u0645\u064a\u062c\u0627') : '\u0627\u0644\u062d\u062c\u0645 \u0645\u0634 \u0645\u0639\u0631\u0648\u0641'))+(s.unknown? (' + '+ar(s.unknown)+' \u062d\u0632\u0628 \u0645\u0634 \u0645\u0639\u0631\u0648\u0641 \u0627\u0644\u062d\u062c\u0645'):'')+' \u0645\u0646 \u062f\u0627\u062a\u0627 \u0627\u0644\u0645\u0648\u0628\u0627\u064a\u0644\u060c \u0648\u062a\u0642\u062f\u0631\u064a \u062a\u0634\u064a\u0644\u0647 \u0641\u064a \u0623\u064a \u0648\u0642\u062a.',
       '\u0646\u0632\u0651\u0644',function(){ dlList(hs,'\u062a\u0646\u0632\u064a\u0644 \u0627\u0644\u0623\u0633\u0628\u0648\u0639 '+ar(n)) });
   });
 }
@@ -1390,7 +1404,7 @@ function dlAllAsk(){
   if(!hs.length){ toast('\u0645\u0641\u064a\u0634 \u0623\u0633\u0627\u0628\u064a\u0639 \u0645\u062a\u0627\u062d\u0629'); return }
   sizeOf(hs).then(function(s){
     askConfirm('\u062a\u0646\u0632\u064a\u0644 \u0643\u0644 \u0627\u0644\u0623\u0633\u0627\u0628\u064a\u0639 ('+ar(ns.length)+')\u061f',
-      (s.bytes? (mbOf(s.bytes)+' \u0645\u064a\u062c\u0627') : '\u0627\u0644\u062d\u062c\u0645 \u0645\u0634 \u0645\u0639\u0631\u0648\u0641')+(s.unknown? (' + '+ar(s.unknown)+' \u062d\u0632\u0628 \u0645\u0634 \u0645\u0639\u0631\u0648\u0641 \u0627\u0644\u062d\u062c\u0645'):'')+' \u00b7 '+ar(hs.length)+' \u062d\u0632\u0628 \u0645\u0646 \u062f\u0627\u062a\u0627 \u0627\u0644\u0645\u0648\u0628\u0627\u064a\u0644.',
+      (s.have>0 && s.left>0 ? ('\u0641\u0627\u0636\u0644 '+mbOf(s.left)+' \u0645\u064a\u062c\u0627') : (s.bytes? (mbOf(s.bytes)+' \u0645\u064a\u062c\u0627') : '\u0627\u0644\u062d\u062c\u0645 \u0645\u0634 \u0645\u0639\u0631\u0648\u0641'))+(s.unknown? (' + '+ar(s.unknown)+' \u062d\u0632\u0628 \u0645\u0634 \u0645\u0639\u0631\u0648\u0641 \u0627\u0644\u062d\u062c\u0645'):'')+' \u00b7 '+ar(hs.length)+' \u062d\u0632\u0628 \u0645\u0646 \u062f\u0627\u062a\u0627 \u0627\u0644\u0645\u0648\u0628\u0627\u064a\u0644.',
       '\u0646\u0632\u0651\u0644 \u0627\u0644\u0643\u0644',function(){ dlList(hs,'\u062a\u0646\u0632\u064a\u0644 \u0643\u0644 \u0627\u0644\u0623\u0633\u0627\u0628\u064a\u0639') });
   });
 }
@@ -1446,8 +1460,8 @@ function drawWeeks(){
       }
       sizeOf(hs).then(function(s){
         if(MENUW!==n) return;
-        if(dlb) dlb.textContent='⬇ تنزيل الأسبوع'+(s.bytes?(' · '+mbOf(s.bytes)+' ميجا'):'');
-        if(dln) dln.textContent=(s.unknown? ('+ '+ar(s.unknown)+' حزب بيتنزّل آية بآية، حجمه مش معروف قبل ما يبدأ') : (ar(s.hizbs)+' حزب · الحجم بالظبط'));
+        if(dlb) dlb.textContent='⬇ تنزيل الأسبوع'+leftLabel(s);
+        if(dln) dln.textContent=noteLine(s);
       });
     })(MENUW,wd&&wd.title);
     return;
@@ -1460,8 +1474,8 @@ function drawWeeks(){
     if(ab){ ab.textContent='⬇ نزّل كل الأسابيع'; ab.onclick=dlAllAsk }
     if(an) an.textContent=hs.length? ('بنحسب الحجم…') : 'مفيش أسابيع متاحة';
     if(hs.length) sizeOf(hs).then(function(s){
-      if(ab) ab.textContent='⬇ نزّل كل الأسابيع ('+ar(ns.length)+')'+(s.bytes?(' · '+mbOf(s.bytes)+' ميجا'):'');
-      if(an) an.textContent=(s.unknown? ('+ '+ar(s.unknown)+' حزب حجمه مش معروف') : (ar(s.hizbs)+' حزب · الحجم بالظبط'));
+      if(ab) ab.textContent='⬇ نزّل كل الأسابيع ('+ar(ns.length)+')'+leftLabel(s);
+      if(an) an.textContent=noteLine(s);
     });
   })();
   var cur=(WEEKS&&WEEKS.current)||1;
