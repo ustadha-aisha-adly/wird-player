@@ -15,7 +15,7 @@ if(!A.getItem('hizbLang'))A.setItem('hizbLang','ar');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6c93a">
-<meta name="build" content="b40">
+<meta name="build" content="b41">
 <link rel="manifest" href="manifest.webmanifest">
 <title>جدول الراسخات</title>
 <style>
@@ -1782,17 +1782,19 @@ main{padding:10px 12px 90px}
     for(var q=0;q<cards.length;q++){ if(cards[q].classList.contains('on')) trIdx=q }
     if(trIdx>=cards.length) trIdx=-1;
     var card=(trIdx>=0&&cards[trIdx])?cards[trIdx]:null;
-    var slot=open?'drawer':(card?'card'+trIdx:'');
+    var slot=card?('card'+trIdx):'';
     if(slot!==trSlot){
       var old=document.querySelectorAll('#trbar'); for(var q=0;q<old.length;q++){ old[q].remove() }
       document.querySelectorAll('#parts .pacts').forEach(function(a){ a.style.display=''; [].forEach.call(a.children,function(ch){ ch.style.display='' }) });
+      document.querySelectorAll('#parts .pacts .img').forEach(function(a){ a.style.display='' });
       trSlot=slot;
       if(slot==='drawer'){
         var head=dr.querySelector('.wkh'); var b=trMake(true);
         if(head&&head.parentNode){ head.parentNode.insertBefore(b, head.nextSibling) } else { dr.insertBefore(b, dr.firstChild) }
       } else if(slot){
         var acts=card.querySelector('.pacts');
-        var tb=trMake(false); tb.style.cssText='width:100%;max-width:100%;min-width:0;margin:0;box-sizing:border-box';
+        var tb=trMake(true); tb.style.cssText='width:100%;max-width:100%;min-width:0;margin:0;box-sizing:border-box';
+        var im0=card.querySelector('.pacts .img'); if(im0) im0.style.display='none';
         if(acts){ acts.parentNode.insertBefore(tb, acts) } else { card.appendChild(tb) }
       }
     }
@@ -1803,6 +1805,7 @@ main{padding:10px 12px 90px}
     e.preventDefault(); e.stopPropagation();
     if(t.classList.contains('trimg')){
       var hc=t.closest('.part')||document.querySelectorAll('#parts .part')[trIdx];
+      if(!hc) return;
       var im=hc?hc.querySelector('.img'):null; if(im) im.click();
       return;
     }
