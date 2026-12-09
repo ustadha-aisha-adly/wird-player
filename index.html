@@ -724,7 +724,18 @@ function paintMask(ov,pg,rects,mark){
 function hzMask(p,ov){
   var hz=hzMaskFor(p), pgs=pagesOfPart(p), M=window.HZMASK||{};
   var a=M[hz[0]], b=M[hz[1]];
-  if(a && a.t===pgs[0]) paintMask(ov,pgs[0],a.top,HZMARK.indexOf(hz[0])>-1?a.f0:null);
+  if(a && a.t===pgs[0]){
+    paintMask(ov,pgs[0],a.top,HZMARK.indexOf(hz[0])>-1?a.f0:null);
+    if(a.f0!=null){
+      setTimeout(function(){ try{
+        var im2=ov.querySelector('img[data-p="'+pgs[0]+'"]'); if(!im2) return;
+        var r=im2.getBoundingClientRect(), r2=ov.getBoundingClientRect();
+        if(!r.height) return;
+        var top=r.top-r2.top+ov.scrollTop+(a.f0/550)*r.height-72;
+        ov.scrollTop=Math.max(0,Math.round(top));
+      }catch(e){} },800);
+    }
+  }
   var last=pgs[pgs.length-1];
   if(b && b.b===last) paintMask(ov,last,b.bot,null);
 }
