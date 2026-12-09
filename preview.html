@@ -1573,10 +1573,13 @@ main{padding:10px 12px 90px}
 .pspd b,.prpt b{font-size:13px;font-weight:900}
 .pspd{background:#fff7e0;border-color:#f0d58a;color:#7a5a00}
 .prpt{background:#eef4ff;border-color:#b9cdf3;color:#264f9e;border-style:dashed}
+:root{--wkdw:min(92vw,480px)}
+@media (min-width:760px){:root{--wkdw:min(92vw,clamp(380px,38vw,460px))}}
+#wkdrawer{width:var(--wkdw)}
 @media (min-width:760px){
-  body.wkside main{margin-right:400px;margin-left:16px;max-width:none}
+  body.wkside main{margin-right:calc(var(--wkdw) + 20px);margin-left:16px;max-width:none}
   body.wkside #wkMask{display:none !important}
-  body.wkside #topbar{margin-right:380px}
+  body.wkside #topbar{margin-right:var(--wkdw)}
 }
 
 /* b36: one card, three task rows */
