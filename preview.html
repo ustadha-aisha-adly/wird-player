@@ -1793,7 +1793,7 @@ main{padding:10px 12px 90px}
         var acts=card.querySelector('.pacts');
         if(acts){
           [].forEach.call(acts.children,function(ch){ ch.style.display='none' });
-          var tb=trMake(); tb.style.flex='1 1 100%'; tb.style.marginTop='0'; acts.appendChild(tb)
+          var tb=trMake(); tb.style.cssText='flex:0 0 100%;grid-column:1 / -1;width:100%;max-width:100%;min-width:0;margin:0;box-sizing:border-box'; acts.appendChild(tb)
         } else { card.appendChild(trMake()) }
       }
     }
