@@ -15,7 +15,7 @@ if(!A.getItem('hizbLang'))A.setItem('hizbLang','ar');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6c93a">
-<meta name="build" content="b36">
+<meta name="build" content="b38">
 <link rel="manifest" href="manifest.webmanifest">
 <title>جدول الراسخات</title>
 <style>
@@ -1754,7 +1754,7 @@ main{padding:10px 12px 90px}
     document.querySelectorAll('#parts .pspd').forEach(function(b){ var v=b.textContent.replace(/[^0-9.×]/g,'')||'1×'; b.innerHTML='<small>سرعة</small><b>⏱ '+v+'</b>' });
     document.querySelectorAll('#parts .prpt').forEach(function(b){ var m=b.textContent.match(/[0-9٠-٩]+/); b.innerHTML='<small>تكرار</small><b>🔁 '+repLabel(m?m[0]:'1')+'</b>' });
   }
-  var trSlot='';
+  var trSlot='', trIdx=-1;
   function trMake(){
     var b=document.createElement('div'); b.id='trbar';
     b.innerHTML='<button type="button" class="trplay" aria-label="تشغيل/إيقاف">\u25b6</button>'+
@@ -1775,9 +1775,11 @@ main{padding:10px 12px 90px}
   function trPlace(){
     var dr=g('wkdrawer'), open=!!(dr&&dr.classList.contains('open'));
     var cards=[].slice.call(document.querySelectorAll('#parts .part'));
-    var c=(typeof cur!=='undefined')?cur:-1;
-    var card=(c>=0&&cards[c])?cards[c]:null;
-    var slot=open?'drawer':(card?'card'+c:'');
+    for(var q=0;q<cards.length;q++){ if(cards[q].classList.contains('on')) trIdx=q }
+    if(trIdx>=cards.length) trIdx=-1;
+    var card=(trIdx>=0&&cards[trIdx])?cards[trIdx]:null;
+    var playingNow=!!(window.audio&&!window.audio.paused);
+    var slot=open?'drawer':(card?'card'+trIdx:((playingNow&&cards.length)?'top':''));
     if(slot!==trSlot){
       var old=document.querySelectorAll('#trbar'); for(var q=0;q<old.length;q++){ old[q].remove() }
       document.querySelectorAll('#parts .pacts').forEach(function(a){ a.style.display='' });
@@ -1785,6 +1787,8 @@ main{padding:10px 12px 90px}
       if(slot==='drawer'){
         var head=dr.querySelector('.wkh'); var b=trMake();
         if(head&&head.parentNode){ head.parentNode.insertBefore(b, head.nextSibling) } else { dr.insertBefore(b, dr.firstChild) }
+      } else if(slot==='top'){
+        var pr=g('parts'); if(pr){ pr.insertBefore(trMake(), pr.firstChild) }
       } else if(slot){
         var acts=card.querySelector('.pacts');
         if(acts){ acts.style.display='none'; acts.parentNode.insertBefore(trMake(), acts.nextSibling) } else { card.appendChild(trMake()) }
@@ -1817,6 +1821,15 @@ main{padding:10px 12px 90px}
   try{ ['play','pause','ended'].forEach(function(ev){ audio.addEventListener(ev,function(){ setTimeout(function(){ try{ trSync(); trPlace() }catch(e){} },80) }) }) }catch(e){}
   setTimeout(function(){ try{ trPlace() }catch(e){} },700);
   setTimeout(function(){ try{ relabel() }catch(e){} },650);
+  var _sdX=window.showDay;
+  window.showDay=function(){
+    var dn=g('dayName'), before=dn?dn.textContent:'';
+    var r=_sdX.apply(null,arguments);
+    var after=dn?dn.textContent:'';
+    if(before&&after&&before!==after){ trIdx=-1; trSlot='' }
+    setTimeout(function(){ try{ trPlace() }catch(e){} },120);
+    return r
+  };
   function sideSync(){ var d=g('wkdrawer'); document.body.classList.toggle('wkside', !!(d&&d.classList.contains('open')) && innerWidth>=760) }
   var _ow2=window.openWeeks; window.openWeeks=function(){ var r=_ow2.apply(null,arguments); sideSync(); return r };
   var _cw2=window.closeWeeks; window.closeWeeks=function(){ var r=_cw2.apply(null,arguments); sideSync(); return r };
