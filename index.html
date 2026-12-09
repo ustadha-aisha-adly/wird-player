@@ -15,7 +15,7 @@ if(!A.getItem('hizbLang'))A.setItem('hizbLang','ar');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6c93a">
-<meta name="build" content="b35p7">
+<meta name="build" content="b36">
 <link rel="manifest" href="manifest.webmanifest">
 <title>جدول الراسخات</title>
 <style>
@@ -1355,6 +1355,31 @@ function sizeLine(s){
   if(s.unknown) t = (t? t+' + ' : '')+ar(s.unknown)+' \u062d\u0632\u0628 \u0645\u0634 \u0645\u0639\u0631\u0648\u0641 \u0627\u0644\u062d\u062c\u0645';
   return t;
 }
+function dlProg(h,got,total){
+  try{
+    var f=document.getElementById('dlfill'), sb=document.getElementById('dlsub');
+    if(f && total) f.style.width=Math.max(0,Math.min(100,Math.round(got*100/total)))+'%';
+    if(sb) sb.textContent='\u062d\u0632\u0628 '+ar(h)+' \u00b7 '+mbOf(got)+' / '+mbOf(total)+' \u0645\u064a\u062c\u0627';
+  }catch(e){}
+}
+function fetchInto(c,u,h){
+  return fetch(u,{mode:'cors'}).then(function(r){
+    if(!r.ok) throw new Error('s'+r.status);
+    var total=+(r.headers.get('content-length')||0);
+    if(!r.body || !r.body.getReader || !total){ return c.put(u,r) }
+    var reader=r.body.getReader(), chunks=[], got=0;
+    return (function pump(){
+      return reader.read().then(function(st){
+        if(st.done){
+          var blob=new Blob(chunks,{type:r.headers.get('content-type')||'audio/mpeg'});
+          return c.put(u,new Response(blob,{headers:{'Content-Type':blob.type,'Content-Length':String(blob.size)}}));
+        }
+        chunks.push(st.value); got+=st.value.length; dlProg(h,got,total);
+        return pump();
+      });
+    })();
+  });
+}
 function dlHizb(h){
   return new Promise(function(res,rej){
     if(localStorage.getItem('off.'+h)==='1'){ res(); return }
@@ -1379,7 +1404,7 @@ function dlHizb(h){
             var ok=false;
             for(var a=0;a<3 && !ok;a++){
               if(dlAbort) throw new Error('cancel');
-              try{ var r=await fetch(urls[i],{mode:'cors'}); if(!r.ok) throw new Error('s'+r.status); await c.put(urls[i],r); ok=true }
+              try{ await fetchInto(c,urls[i],h); ok=true }
               catch(e){ await new Promise(function(z){setTimeout(z,700*(a+1))}) }
             }
             if(!ok) throw new Error('net');
@@ -1547,6 +1572,139 @@ function closeWeeks(noHist){
   var cb=document.getElementById('wkCurBtn'); if(cb) cb.onclick=function(){ if(WEEKS) useWeek(WEEKS.current||1); closeWeeks() };
 })();
 
+</script>
+<style>
+/* ==== redesign overrides ==== */
+body:not(.imgopen) #back{display:none}
+main{padding:10px 12px 90px}
+.daynav{margin:8px 0 4px}
+#daySub{font-size:12.5px;margin:0 0 6px}
+#wkbar{display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,#6b35a3,#5a2b8c);border-radius:18px;padding:8px 10px;margin:6px 0 10px;box-shadow:0 4px 0 #3f1d63}
+#wkbar .wbBtn{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:12px;min-width:44px;min-height:44px;font-size:20px;font-weight:900;line-height:1;padding:0}
+#wkbar .wbBtn[disabled]{opacity:.35}
+#wbMain{flex:1;min-width:0;text-align:center;color:#fff}
+#wbNum{font-size:19px;font-weight:900;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wbSub{font-size:11.5px;font-weight:800;opacity:.85;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#setwrap{margin-top:16px}
+#setTgl{width:100%;background:#fff;border:2px dashed var(--pink);color:var(--pur);min-height:46px;border-radius:14px;font-weight:900;font-size:14px}
+#setbody{padding:8px 2px 0}
+#setbody #aoonly{justify-content:flex-start;margin:6px 0 4px}
+#setbody #cacheline,#setbody #hits{text-align:start;margin:2px 0}
+#wkdrawer{transition:transform .24s ease,top .18s ease,height .18s ease}
+#wkMask{transition:top .18s ease}
+
+.pspd,.prpt{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;gap:1px}
+.pspd small,.prpt small{font-size:10px;font-weight:800;opacity:.85}
+.pspd b,.prpt b{font-size:13px;font-weight:900}
+.pspd{background:#fff7e0;border-color:#f0d58a;color:#7a5a00}
+.prpt{background:#eef4ff;border-color:#b9cdf3;color:#264f9e;border-style:dashed}
+:root{--wkdw:min(92vw,480px)}
+@media (min-width:760px){:root{--wkdw:min(92vw,clamp(380px,38vw,460px))}}
+#wkdrawer{width:var(--wkdw)}
+@media (min-width:760px){
+  body.wkside main{margin-right:calc(var(--wkdw) + 20px);margin-left:16px;max-width:none}
+  body.wkside #wkMask{display:none !important}
+  body.wkside #topbar{margin-right:var(--wkdw)}
+}
+
+/* b36: one card, three task rows */
+#parts{display:block;background:#fff;border:2px solid var(--pink);border-radius:18px;padding:4px 8px}
+.part{display:grid;grid-template-columns:1fr auto;grid-template-areas:"head head" "hizb cnt" "acts acts";gap:5px 8px;align-items:center;border:0;border-bottom:1px dashed #f3dcea;border-radius:0;padding:10px 4px;text-align:right;background:transparent}
+.part:last-child{border-bottom:0}
+.part.on{background:#f1fbf8;border-radius:14px}
+.ptop{grid-area:head;justify-content:flex-start;gap:8px}
+.pnum{width:24px;height:24px;flex:0 0 24px;font-size:12px}
+.pname{font-size:16px}
+.phizb{grid-area:hizb;justify-self:start;font-size:13px;padding:1px 9px}
+.cntrow{grid-area:cnt;justify-self:end;display:flex;align-items:center;gap:6px}
+.cntbtn{min-width:38px;min-height:38px;font-size:18px}
+.cntnum{font-size:14px;font-weight:900}
+.pacts{grid-area:acts;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}
+.pacts>button{min-height:44px;font-size:16px}
+.off{position:static;margin-top:2px;grid-column:1/-1}
+
+/* b39: bigger labels + 44px tap targets */
+.pspd small,.prpt small{font-size:12.5px}
+.pspd b,.prpt b{font-size:13.5px}
+#wkHandle{min-width:44px;min-height:44px;padding:0}
+#wkClose.wkx{min-width:44px;min-height:44px;padding:0}
+.cntbtn{min-width:44px;min-height:44px}
+</style>
+<script>
+(function(){
+  var g=function(i){return document.getElementById(i)};
+  try{ barMini=true; applyBar(); localStorage.removeItem('barmini') }catch(e){}
+
+  var ORD=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر'];
+  var main=document.querySelector('main');
+  var bar=document.createElement('div'); bar.id='wkbar';
+  bar.innerHTML='<button type="button" class="wbBtn" id="wbPrev" aria-label="الأسبوع السابق">‹</button>'+
+    '<div id="wbMain"><div id="wbNum">…</div><div id="wbSub"></div></div>'+
+    '<button type="button" class="wbBtn" id="wbNext" aria-label="الأسبوع التالي">›</button>';
+  var anchor=document.querySelector('main .daynav')||g('parts');
+  main.insertBefore(bar, anchor);
+
+  function curWeek(){ var n=(typeof WEEK!=='undefined'&&WEEK!=null)?WEEK:((WEEKS&&WEEKS.current)||1); return n }
+  function paintWeek(){
+    var n=curWeek();
+    g('wbNum').textContent='الأسبوع '+(ORD[n-1]||ar(n));
+    var has=0; for(var q=1;q<=12;q++){ try{ if(weekData(q)) has++ }catch(e){} }
+    g('wbSub').textContent='دورة ١٢ أسبوع · فيه جدول لـ'+ar(has)+' أسابيع';
+    g('wbPrev').disabled=(n<=1); g('wbNext').disabled=(n>=12);
+  }
+  function goWeek(n){
+    if(n<1||n>12) return;
+    try{ MENUW=n; useWeek(n); replaceView({view:'day',day:CURK,week:n}); drawWeeks(); paintWeek() }catch(e){}
+  }
+  g('wbPrev').onclick=function(){ goWeek(curWeek()-1) };
+  g('wbNext').onclick=function(){ goWeek(curWeek()+1) };
+
+  var _sd=window.showDay;
+  window.showDay=function(){ var r=_sd.apply(null,arguments); try{ paintWeek() }catch(e){}; return r };
+  setTimeout(function(){ try{ paintWeek() }catch(e){} },600);
+
+  var sw=document.createElement('div'); sw.id='setwrap';
+  sw.innerHTML='<button type="button" id="setTgl" aria-expanded="false">⚙ التنزيل والتخزين</button><div id="setbody" hidden></div>';
+  main.appendChild(sw);
+  var sb=g('setbody');
+  ['aoonly','cacheline','hits'].forEach(function(id){ var e=g(id); if(e) sb.appendChild(e) });
+  g('setTgl').onclick=function(){ var hid=sb.hasAttribute('hidden'); if(hid){ sb.removeAttribute('hidden') } else { sb.setAttribute('hidden','') } this.setAttribute('aria-expanded',hid?'true':'false') };
+
+  var _ow=window.openWeeks;
+  window.openWeeks=function(){
+    var tb=g('topbar'), d=g('wkdrawer'), m=g('wkMask');
+    var r=tb.getBoundingClientRect(); var h=Math.round(r.bottom);
+    if(!(h>10)) h=tb.offsetHeight||0; if(h<0) h=0;
+    d.style.top=h+'px'; d.style.height='calc(100% - '+h+'px)';
+    if(m) m.style.top=h+'px';
+    return _ow.apply(null,arguments);
+  };
+
+  function repLabel(v){
+    var n=String(v||'1').replace(/[٠-٩]/g,function(c){return String(c.charCodeAt(0)-0x660)});
+    if(n==='1') return '1 مرة';
+    return n+' مرات';
+  }
+  function relabel(){
+    document.querySelectorAll('#parts .pspd').forEach(function(b){ var v=b.textContent.replace(/[^0-9.×]/g,'')||'1×'; b.innerHTML='<small>سرعة</small><b>⏱ '+v+'</b>' });
+    document.querySelectorAll('#parts .prpt').forEach(function(b){ var m=b.textContent.match(/[0-9٠-٩]+/); b.innerHTML='<small>تكرار</small><b>🔁 '+repLabel(m?m[0]:'1')+'</b>' });
+  }
+  var _rp0=window.renderParts;
+  window.renderParts=function(){ var r=_rp0.apply(null,arguments); try{ relabel() }catch(e){}; return r };
+  setTimeout(function(){ try{ relabel() }catch(e){} },650);
+  function sideSync(){ var d=g('wkdrawer'); document.body.classList.toggle('wkside', !!(d&&d.classList.contains('open')) && innerWidth>=760) }
+  var _ow2=window.openWeeks; window.openWeeks=function(){ var r=_ow2.apply(null,arguments); sideSync(); return r };
+  var _cw2=window.closeWeeks; window.closeWeeks=function(){ var r=_cw2.apply(null,arguments); sideSync(); return r };
+  window.addEventListener('resize',sideSync);
+  // b39: transport bar shows itself while audio is playing
+  (function(){
+    var tb=g('topbar'); if(!tb||typeof audio==='undefined') return;
+    function showBar(){ tb.classList.remove('mini') }
+    function hideBar(){ try{ tb.classList.toggle('mini',!!barMini) }catch(e){} }
+    ['play','playing'].forEach(function(ev){ audio.addEventListener(ev,showBar) });
+    ['pause','ended'].forEach(function(ev){ audio.addEventListener(ev,hideBar) });
+  })();
+})();
 </script>
 </body>
 </html>
