@@ -1804,7 +1804,7 @@ main{padding:10px 12px 90px}
         if(head&&head.parentNode){ head.parentNode.insertBefore(b, head.nextSibling) } else { dr.insertBefore(b, dr.firstChild) }
       } else if(slot){
         var acts=card.querySelector('.pacts');
-        var tb=trMake(true); tb.style.cssText='width:100%;max-width:100%;min-width:0;margin:0;box-sizing:border-box';
+        var tb=trMake(true); tb.style.cssText='width:100%;max-width:100%;min-width:0;margin:0;box-sizing:border-box;justify-self:stretch;align-self:stretch;grid-column:1 / -1';
         var im0=card.querySelector('.pacts .img'); if(im0) im0.style.display='none';
         if(acts){ acts.parentNode.insertBefore(tb, acts) } else { card.appendChild(tb) }
       }
