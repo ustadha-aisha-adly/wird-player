@@ -15,7 +15,7 @@ if(!A.getItem('hizbLang'))A.setItem('hizbLang','ar');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6c93a">
-<meta name="build" content="b47">
+<meta name="build" content="b48">
 <link rel="manifest" href="manifest.webmanifest">
 <title>جدول الراسخات</title>
 <style>
@@ -302,6 +302,19 @@ body.hasupd{padding-bottom:96px}
     <button class="dbtn" id="nextDay" aria-label="التالي">›</button>
   </div>
   <p class="sub" id="daySub">بصوت الشيخ محمود خليل الحصري · قصر المنفصل</p>
+<div id="smTabs" hidden><button type="button" class="on">الورد</button><button type="button">مقرر السماع</button></div>
+<div id="smView" hidden>
+  <p class="sub" id="smHead"></p>
+  <div id="smWrap"></div>
+  <div style="text-align:center;margin:16px 0 6px"><button type="button" id="smChg" style="padding:9px 16px;border-radius:999px;background:#fff;border:2px solid var(--pink);color:var(--pur);font-weight:900;font-size:13px">تغيير الرمز</button></div>
+</div>
+<div id="smPin"><div class="box">
+  <div class="ttl">رمز الدخول</div>
+  <input id="smPinIn" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••">
+  <div class="smerr" id="smPinErr"></div>
+  <div class="row"><button type="button" id="smPinOk">دخول</button><button type="button" id="smPinNo">إلغاء</button></div>
+</div></div>
+
   <div id="parts"></div>
 
   <label id="aoonly"><input type="checkbox" id="aochk"> نزّل الصوت بس (أخف — الصفحات تفتح بالنت)</label>
@@ -1773,6 +1786,31 @@ main{padding:10px 12px 90px}
   #trbar .trtime{font-size:clamp(9px,1.25vh,11px)}
   #trbar .trimg{min-width:clamp(26px,4vh,34px);min-height:clamp(26px,4vh,34px);font-size:clamp(12px,1.8vh,15px)}
 }
+
+/* ===== مقرر السماع (مخفي) ===== */
+#smTabs{display:flex;gap:8px;justify-content:center;margin:12px 0 4px}
+#smTabs button{padding:8px 16px;border-radius:999px;border:2px solid var(--pink);background:#fff;color:var(--pur);font-weight:900;font-size:14px}
+#smTabs button.on{background:var(--pur);color:#fff;border-color:var(--pur)}
+#smView{margin-top:6px}
+#smk{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 4px 14px rgba(90,43,140,.10)}
+#smk th{background:var(--pinkbg);color:var(--pur);font-size:13px;padding:9px 3px;border-bottom:2px solid var(--pink)}
+#smk td{padding:8px 3px;font-size:13px;font-weight:800;text-align:center;border-bottom:1px solid #f3e9f0;color:var(--ink)}
+#smk td.smday{color:var(--pur);white-space:nowrap}
+#smk tr.smtoday td{background:#fffdf2}
+.smpg{display:block;font-size:12px;color:var(--teal2);font-weight:900;white-space:nowrap}
+.smbtns{display:flex;gap:5px;justify-content:center;margin-top:5px}
+.smbtns button{width:30px;height:30px;border-radius:10px;background:var(--pinkbg);border:2px solid var(--pink);color:var(--pur);font-size:13px;padding:0}
+.smbtns button.ok{background:var(--teal);color:#fff;border-color:var(--teal)}
+#smPin{position:fixed;inset:0;z-index:80;background:rgba(42,34,51,.55);display:none;align-items:center;justify-content:center;padding:16px}
+#smPin.open{display:flex}
+#smPin .box{background:#fff;border-radius:18px;padding:18px;width:min(320px,90vw);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#smPin .ttl{font-weight:900;color:var(--pur);margin-bottom:10px}
+#smPin input{width:100%;font-size:26px;letter-spacing:12px;text-align:center;padding:10px;border:2px solid var(--pink);border-radius:12px;font-weight:900;color:var(--pur);font-family:inherit}
+#smPin .row{display:flex;gap:8px;margin-top:10px}
+#smPin .row button{flex:1;padding:11px;border-radius:12px;font-weight:900;font-size:14px}
+#smPinOk{background:var(--pur);color:#fff}
+#smPinNo{background:#f2eef5;color:var(--pur)}
+.smerr{color:#c0392b;font-size:12px;font-weight:800;margin-top:6px;min-height:15px}
 </style>
 <script>
 (function(){
@@ -2016,6 +2054,151 @@ main{padding:10px 12px 90px}
   var _ow2=window.openWeeks; window.openWeeks=function(){ var r=_ow2.apply(null,arguments); sideSync(); return r };
   var _cw2=window.closeWeeks; window.closeWeeks=function(){ var r=_cw2.apply(null,arguments); sideSync(); return r };
   window.addEventListener('resize',sideSync);
+})();
+</script>
+
+<script>
+/* ===== مقرر السماع — مخفي: ٥ ضغطات على العنوان + رمز ٤ أرقام ===== */
+(function(){
+  var LS=window.localStorage, PRE='sm.', DEF='5286';
+  function fnv(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=(h*16777619)>>>0}return h.toString(36)}
+  function pinHash(){var v=LS.getItem(PRE+'pin');return v||fnv(DEF)}
+  function isUnlocked(){return LS.getItem(PRE+'unlock')==='1'}
+
+  var tabs=document.getElementById('smTabs'), view=document.getElementById('smView');
+  var pinBox=document.getElementById('smPin'), pinIn=document.getElementById('smPinIn'), pinErr=document.getElementById('smPinErr');
+  if(!tabs||!view||!pinBox) return;
+  var b1=tabs.querySelectorAll('button')[0], b2=tabs.querySelectorAll('button')[1];
+
+  function mainEls(){ return [document.getElementById('parts'), document.getElementById('playall'), document.getElementById('daySub')]; }
+  function showTab(n){
+    b1.classList.toggle('on', n===1); b2.classList.toggle('on', n===2);
+    var els=mainEls();
+    if(n===2){ view.hidden=false; els.forEach(function(e){ if(e) e.style.display='none' }); render(); }
+    else { view.hidden=true; els.forEach(function(e){ if(e) e.style.display='' }); }
+  }
+  function lockUI(){ tabs.hidden=true; showTab(1); }
+
+  /* ---- الخطة ---- */
+  function pad(n){return (n<10?'0':'')+n}
+  function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+  function satThisWeek(){ var d=new Date(); d.setHours(0,0,0,0); var back=(d.getDay()+1)%7; d.setDate(d.getDate()-back); return d }
+  function startDate(){
+    var v=LS.getItem(PRE+'start');
+    if(!v){ v=iso(satThisWeek()); try{ LS.setItem(PRE+'start',v) }catch(e){} }
+    var p=v.split('-'); return new Date(+p[0], +p[1]-1, +p[2]);
+  }
+  var FIRST=477;
+  function pagesFor(dk){
+    var i=DAYKEYS.indexOf(dk); if(i<0||i>5) return null;           /* الجمعة لا */
+    var d=satThisWeek(); d.setDate(d.getDate()+i);
+    var st=startDate(); var n=Math.round((d-st)/86400000);
+    if(n<0) return null;
+    var p1=FIRST+2*n; return [p1,p1+1];
+  }
+  function doneKey(p){ return PRE+'done.'+p }
+  function isDone(p){ try{ return LS.getItem(doneKey(p))==='1' }catch(e){ return false } }
+  function toggleDone(p){ try{ if(isDone(p)) LS.removeItem(doneKey(p)); else LS.setItem(doneKey(p),'1') }catch(e){} }
+
+  /* ---- الصوت: آية آية زي باقي التطبيق ---- */
+  var PVC={};
+  function pageVerses(pg){
+    if(PVC[pg]) return Promise.resolve(PVC[pg]);
+    var k='v3p.'+pg, c=null; try{ c=LS.getItem(k) }catch(e){}
+    if(c){ try{ PVC[pg]=JSON.parse(c); return Promise.resolve(PVC[pg]) }catch(e){} }
+    return fetch('https://api.quran.com/api/v4/verses/by_page/'+pg+'?per_page=60&fields=verse_key,juz_number')
+      .then(function(r){ return r.json() })
+      .then(function(j){
+        var out=(j.verses||[]).map(function(v){ return {k:v.verse_key, j:v.juz_number||1, p:pg} });
+        PVC[pg]=out; try{ LS.setItem(k, JSON.stringify(out)) }catch(e){}; return out;
+      });
+  }
+  function playPages(pgs){
+    Promise.all(pgs.map(pageVerses)).then(function(a){
+      var vs=[]; a.forEach(function(list){ (list||[]).forEach(function(x){ vs.push(x) }) });
+      if(!vs.length) throw 0;
+      window.verses=vs; window.single=false; window.singleSrc=''; window.segs=[];
+      window.idx=0; window.repLeft=1; window.rep=1; window.cyclesLeft=1; window.seqOn=false;
+      window.playing=true; try{ window.syncBtn() }catch(e){}
+      window.playVerse(0);
+    }).catch(function(){ try{ window.toast('مش قادر أجيب الصفحة — اتأكدي من النت') }catch(e){} });
+  }
+  function showPage(pg){
+    var ov=document.getElementById('imgov'); if(!ov) return;
+    ov.innerHTML='';
+    var im=document.createElement('img'); im.setAttribute('data-p',String(pg)); im.alt='صفحة '+pg; im.src=window.imgUrl(pg);
+    ov.appendChild(im);
+    ov.classList.add('open'); document.body.classList.add('imgopen');
+    var ic=document.getElementById('imgClose'); if(ic) ic.hidden=true;
+    var bk=document.getElementById('back'); if(bk) bk.textContent='✕ إغلاق';
+  }
+
+  /* ---- الجدول ---- */
+  function render(){
+    var w=document.getElementById('smWrap'); if(!w) return;
+    var plan=window.plan, DAYAR=window.DAYAR||{}, hv=window.hv;
+    var head=document.getElementById('smHead');
+    var st=startDate();
+    if(head) head.textContent='صفحتين كل يوم من أول سورة فصلت (صفحة ٤٧٧) · بداية الخطة: '+iso(st);
+    var html='<table id="smk"><thead><tr><th>اليوم</th><th>الجديد</th><th>القريب</th><th>البعيد</th><th>مقرر السماع</th></tr></thead><tbody>';
+    var today=(new Date()).getDay(), ti=(today+1)%7;
+    window.DAYKEYS.forEach(function(dk,i){
+      var dd=(plan&&plan.days&&plan.days[dk])||{};
+      function cell(v){ var x=hv?hv(v):null; if(x==null) return '—'; var u=(v&&v.unit==='juz')?'جزء ':'حزب '; return u+x }
+      var pgs=pagesFor(dk);
+      var last;
+      if(pgs){
+        var dn=isDone(pgs[0]);
+        last='<td data-sm="'+dk+'"><span class="smpg">ص '+pgs[0]+'–'+pgs[1]+'</span>'
+          +'<div class="smbtns"><button type="button" data-play="'+pgs.join(',')+'" title="تشغيل">▶</button>'
+          +'<button type="button" data-img="'+pgs[0]+'" title="الصفحة">📖</button>'
+          +'<button type="button" data-done="'+pgs[0]+'" class="'+(dn?'ok':'')+'" title="تم">✓</button></div></td>';
+      } else { last='<td>—</td>' }
+      html+='<tr'+(i===ti?' class="smtoday"':'')+'><td class="smday">'+(DAYAR[dk]||dk)+'</td><td>'+cell(dd.hifz)+'</td><td>'+cell(dd.qareeb)+'</td><td>'+cell(dd.baaeed)+'</td>'+last+'</tr>';
+    });
+    html+='</tbody></table>';
+    w.innerHTML=html;
+    w.querySelectorAll('[data-play]').forEach(function(b){ b.onclick=function(){ playPages(b.getAttribute('data-play').split(',').map(Number)) } });
+    w.querySelectorAll('[data-img]').forEach(function(b){ b.onclick=function(){ showPage(+b.getAttribute('data-img')) } });
+    w.querySelectorAll('[data-done]').forEach(function(b){ b.onclick=function(){ var p=b.getAttribute('data-done'); toggleDone(p); b.classList.toggle('ok', isDone(p)) } });
+  }
+
+  /* ---- الحركة السرية: ٥ ضغطات على العنوان ---- */
+  var taps=[];
+  function onTitle(){
+    var t=Date.now(); taps=taps.filter(function(x){ return t-x<3000 }); taps.push(t);
+    if(taps.length>=5){ taps=[]; if(isUnlocked()){ try{ LS.setItem(PRE+'unlock','0') }catch(e){} lockUI(); try{ window.toast('اتقفل') }catch(e){} }
+      else { pinErr.textContent=''; pinIn.value=''; pinBox.classList.add('open'); setTimeout(function(){ try{ pinIn.focus() }catch(e){} },120) } }
+  }
+  var title=document.getElementById('tbTitle');
+  if(title){ title.addEventListener('click', onTitle); title.style.cursor='default'; }
+
+  function tryPin(){
+    var v=(pinIn.value||'').replace(/[^0-9]/g,'');
+    if(fnv(v)===pinHash()){ pinBox.classList.remove('open'); try{ LS.setItem(PRE+'unlock','1') }catch(e){} tabs.hidden=false; showTab(2); }
+    else { pinErr.textContent='الرمز غلط'; pinIn.value=''; try{ pinIn.focus() }catch(e){} }
+  }
+  document.getElementById('smPinOk').onclick=tryPin;
+  document.getElementById('smPinNo').onclick=function(){ pinBox.classList.remove('open') };
+  pinIn.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); tryPin() } });
+  pinIn.addEventListener('input', function(){ if(pinIn.value.length>=4) tryPin() });
+
+  b1.onclick=function(){ showTab(1) };
+  b2.onclick=function(){ showTab(2) };
+
+  document.getElementById('smChg').onclick=function(){
+    var cur=window.prompt('الرمز الحالي:'); if(cur==null) return;
+    if(fnv((cur||'').replace(/[^0-9]/g,''))!==pinHash()){ try{ window.toast('الرمز الحالي غلط') }catch(e){} return }
+    var n1=window.prompt('الرمز الجديد (٤ أرقام):'); if(n1==null) return;
+    n1=(n1||'').replace(/[^0-9]/g,'');
+    if(n1.length!==4){ try{ window.toast('لازم ٤ أرقام') }catch(e){} return }
+    var n2=window.prompt('أكد الرمز الجديد:'); if(n2==null) return;
+    if((n2||'').replace(/[^0-9]/g,'')!==n1){ try{ window.toast('الرمزين مش زي بعض') }catch(e){} return }
+    try{ LS.setItem(PRE+'pin', fnv(n1)) }catch(e){}
+    try{ window.toast('اتغير الرمز') }catch(e){}
+  };
+
+  if(isUnlocked()){ tabs.hidden=false; showTab(2) } else { lockUI() }
 })();
 </script>
 </body>
