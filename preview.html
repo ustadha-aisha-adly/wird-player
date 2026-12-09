@@ -1641,7 +1641,7 @@ main{padding:10px 12px 90px}
   bar.innerHTML='<button type="button" class="wbBtn" id="wbPrev" aria-label="الأسبوع السابق">‹</button>'+
     '<div id="wbMain"><div id="wbNum">…</div><div id="wbSub"></div></div>'+
     '<button type="button" class="wbBtn" id="wbNext" aria-label="الأسبوع التالي">›</button>';
-  var anchor=g('parts');
+  var anchor=document.querySelector('main .daynav')||g('parts');
   main.insertBefore(bar, anchor);
 
   function curWeek(){ var n=(typeof WEEK!=='undefined'&&WEEK!=null)?WEEK:((WEEKS&&WEEKS.current)||1); return n }
