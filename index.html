@@ -731,7 +731,8 @@ function hzMask(p,ov){
         var im2=ov.querySelector('img[data-p="'+pgs[0]+'"]'); if(!im2) return;
         var r=im2.getBoundingClientRect(), r2=ov.getBoundingClientRect();
         if(!r.height) return;
-        var top=r.top-r2.top+ov.scrollTop+(a.f0/550)*r.height-72;
+        var bh=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--barh'))||80;
+        var top=r.top-r2.top+ov.scrollTop+(a.f0/550)*r.height-(bh+16);
         ov.scrollTop=Math.max(0,Math.round(top));
       }catch(e){} },800);
     }
