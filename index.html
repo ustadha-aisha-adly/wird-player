@@ -15,7 +15,7 @@ if(!A.getItem('hizbLang'))A.setItem('hizbLang','ar');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6c93a">
-<meta name="build" content="b37">
+<meta name="build" content="b38">
 <link rel="manifest" href="manifest.webmanifest">
 <title>جدول الراسخات</title>
 <style>
@@ -1670,6 +1670,21 @@ main{padding:10px 12px 90px}
   #playall select{min-height:clamp(38px,5.6vh,50px);font-size:clamp(12px,1.7vh,15px)}
   #setwrap{margin-top:clamp(8px,1.6vh,16px)}
 }
+
+/* b38: one-line transport inside the playing card / drawer header */
+#topbar #speed,#topbar #rep{display:none}
+#trbar{display:flex;align-items:center;gap:6px;width:100%;margin-top:3px;background:#f1fbf8;border:2px solid #bfe9e0;border-radius:12px;padding:4px 6px}
+#trbar .trplay{flex:0 0 auto;min-height:34px;padding:0 12px;font-size:14px;border-radius:10px;background:var(--teal);color:#fff;border:0;font-family:inherit;font-weight:900}
+#trbar .trsk{flex:0 0 auto;min-width:34px;min-height:34px;font-size:14px;border-radius:10px;background:#fff;border:2px solid var(--pink);color:var(--pur);font-family:inherit}
+#trbar .trseek{flex:1 1 auto;min-width:0;height:20px;accent-color:var(--teal);margin:0}
+#trbar .trtime{flex:0 0 auto;font-size:10px;font-weight:900;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+#wkdrawer .wkh+#trbar{margin:0 0 8px}
+@media (max-width:759px){
+  #trbar{padding:3px 5px;gap:4px;margin-top:2px}
+  #trbar .trplay{min-height:clamp(26px,4vh,34px);font-size:clamp(12px,1.7vh,14px);padding:0 8px}
+  #trbar .trsk{min-width:clamp(26px,4vh,34px);min-height:clamp(26px,4vh,34px);font-size:clamp(12px,1.8vh,14px)}
+  #trbar .trtime{font-size:clamp(9px,1.25vh,11px)}
+}
 </style>
 <script>
 (function(){
@@ -1739,21 +1754,89 @@ main{padding:10px 12px 90px}
     document.querySelectorAll('#parts .pspd').forEach(function(b){ var v=b.textContent.replace(/[^0-9.×]/g,'')||'1×'; b.innerHTML='<small>سرعة</small><b>⏱ '+v+'</b>' });
     document.querySelectorAll('#parts .prpt').forEach(function(b){ var m=b.textContent.match(/[0-9٠-٩]+/); b.innerHTML='<small>تكرار</small><b>🔁 '+repLabel(m?m[0]:'1')+'</b>' });
   }
+  var trSlot='', trIdx=-1;
+  function trMake(){
+    var b=document.createElement('div'); b.id='trbar';
+    b.innerHTML='<button type="button" class="trplay" aria-label="تشغيل/إيقاف">\u25b6</button>'+
+      '<button type="button" class="trsk tprev" aria-label="السابق">\u23ee</button>'+
+      '<input type="range" class="trseek" min="0" max="1000" value="0" aria-label="شريط التقديم">'+
+      '<span class="trtime">0:00 / 0:00</span>'+
+      '<button type="button" class="trsk tnext" aria-label="التالي">\u23ed</button>';
+    return b;
+  }
+  function trSync(){
+    var src=document.getElementById('seektxt'), sk=document.getElementById('seek'), pb=document.getElementById('play');
+    var b=document.getElementById('trbar'); if(!b) return;
+    var t=b.querySelector('.trtime'), sl=b.querySelector('.trseek'), p=b.querySelector('.trplay');
+    if(t&&src&&t.textContent!==src.textContent) t.textContent=src.textContent;
+    if(sl&&sk&&document.activeElement!==sl) sl.value=sk.value;
+    if(p&&pb){ var pausing=/\u23f8|\u0625\u064a\u0642\u0627\u0641/.test(pb.textContent); if(p.textContent!==(pausing?'\u23f8':'\u25b6')) p.textContent=pausing?'\u23f8':'\u25b6' }
+  }
+  function trPlace(){
+    var dr=g('wkdrawer'), open=!!(dr&&dr.classList.contains('open'));
+    var cards=[].slice.call(document.querySelectorAll('#parts .part'));
+    for(var q=0;q<cards.length;q++){ if(cards[q].classList.contains('on')) trIdx=q }
+    if(trIdx>=cards.length) trIdx=-1;
+    var card=(trIdx>=0&&cards[trIdx])?cards[trIdx]:null;
+    var playingNow=!!(window.audio&&!window.audio.paused);
+    var slot=open?'drawer':(card?'card'+trIdx:((playingNow&&cards.length)?'top':''));
+    if(slot!==trSlot){
+      var old=document.querySelectorAll('#trbar'); for(var q=0;q<old.length;q++){ old[q].remove() }
+      document.querySelectorAll('#parts .pacts').forEach(function(a){ a.style.display=''; [].forEach.call(a.children,function(ch){ ch.style.display='' }) });
+      trSlot=slot;
+      if(slot==='drawer'){
+        var head=dr.querySelector('.wkh'); var b=trMake();
+        if(head&&head.parentNode){ head.parentNode.insertBefore(b, head.nextSibling) } else { dr.insertBefore(b, dr.firstChild) }
+      } else if(slot==='top'){
+        var pr=g('parts'); if(pr){ pr.insertBefore(trMake(), pr.firstChild) }
+      } else if(slot){
+        var acts=card.querySelector('.pacts');
+        if(acts){
+          [].forEach.call(acts.children,function(ch){ ch.style.display='none' });
+          var tb=trMake(); tb.style.cssText='flex:0 0 100%;grid-column:1 / -1;width:100%;max-width:100%;min-width:0;margin:0;box-sizing:border-box'; acts.appendChild(tb)
+        } else { card.appendChild(trMake()) }
+      }
+    }
+    trSync();
+  }
+  document.addEventListener('click',function(e){
+    var t=e.target.closest?e.target.closest('.trplay,.tprev,.tnext'):null; if(!t) return;
+    e.preventDefault(); e.stopPropagation();
+    var id=t.classList.contains('trplay')?'play':(t.classList.contains('tprev')?'prev':'next');
+    var el=document.getElementById(id); if(el) el.click();
+    setTimeout(function(){ try{ trSync(); trPlace() }catch(x){} },120);
+  },true);
+  document.addEventListener('input',function(e){
+    if(!e.target.classList||!e.target.classList.contains('trseek')) return;
+    var sk=document.getElementById('seek'); if(!sk) return;
+    sk.value=e.target.value;
+    try{ sk.dispatchEvent(new Event('input',{bubbles:true})); sk.dispatchEvent(new Event('change',{bubbles:true})) }catch(x){}
+  },true);
+  setInterval(function(){ try{ trPlace() }catch(e){} },700);
   var _rp0=window.renderParts;
-  window.renderParts=function(){ var r=_rp0.apply(null,arguments); try{ relabel() }catch(e){}; return r };
+  window.renderParts=function(){
+    trSlot='';
+    var r=_rp0.apply(null,arguments);
+    try{ relabel() }catch(e){}
+    try{ trPlace() }catch(e){}
+    return r
+  };
+  try{ ['play','pause','ended'].forEach(function(ev){ audio.addEventListener(ev,function(){ setTimeout(function(){ try{ trSync(); trPlace() }catch(e){} },80) }) }) }catch(e){}
+  setTimeout(function(){ try{ trPlace() }catch(e){} },700);
   setTimeout(function(){ try{ relabel() }catch(e){} },650);
+  var _sdX=window.showDay;
+  window.showDay=function(){
+    var dn=g('dayName'), before=dn?dn.textContent:'';
+    var r=_sdX.apply(null,arguments);
+    var after=dn?dn.textContent:'';
+    if(before&&after&&before!==after){ trIdx=-1; trSlot='' }
+    setTimeout(function(){ try{ trPlace() }catch(e){} },120);
+    return r
+  };
   function sideSync(){ var d=g('wkdrawer'); document.body.classList.toggle('wkside', !!(d&&d.classList.contains('open')) && innerWidth>=760) }
   var _ow2=window.openWeeks; window.openWeeks=function(){ var r=_ow2.apply(null,arguments); sideSync(); return r };
   var _cw2=window.closeWeeks; window.closeWeeks=function(){ var r=_cw2.apply(null,arguments); sideSync(); return r };
   window.addEventListener('resize',sideSync);
-  // b39: transport bar shows itself while audio is playing
-  (function(){
-    var tb=g('topbar'); if(!tb||typeof audio==='undefined') return;
-    function showBar(){ tb.classList.remove('mini') }
-    function hideBar(){ try{ tb.classList.toggle('mini',!!barMini) }catch(e){} }
-    ['play','playing'].forEach(function(ev){ audio.addEventListener(ev,showBar) });
-    ['pause','ended'].forEach(function(ev){ audio.addEventListener(ev,hideBar) });
-  })();
 })();
 </script>
 </body>
