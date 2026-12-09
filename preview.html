@@ -571,16 +571,16 @@ function startPart(i,playNow){
         single=true; verses=ms[0].verses; singleSrc=MEDIA+('h'+jh[0]+'.mp3');
         idx=startIdx(verses,jh[0]);
         if(audio.dataset.src && audio.dataset.src!==singleSrc){ audio.dataset.src='' }
-        if(playNow){ playing=true; playVerse(idx); followPage=0; openImages(p) } else { audio.pause(); playing=false; syncBtn() }
+        if(playNow){ playing=true; playVerse(idx); followPage=0; openImages(p) } else { if(!keepAudio){ audio.pause(); playing=false } syncBtn() }
         return;
       }
       single=false; audio.dataset.src='';
       Promise.all([loadVerses(jh[0]),loadVerses(jh[1])]).then(function(a){
         verses=(a[0]||[]).concat(a[1]||[]); idx=0;
-        if(playNow){ playing=true; playVerse(0) } else { audio.pause(); playing=false; syncBtn() }
+        if(playNow){ playing=true; playVerse(0) } else { if(!keepAudio){ audio.pause(); playing=false } syncBtn() }
       }).catch(function(){ toast('مش قادر أجيب آيات الجزء — محتاج نت') });
     }).catch(function(){ toast('مش قادر أجهّز الجزء — محتاج نت') });
-    if(!playNow){ audio.pause(); playing=false; syncBtn(); freeze(); stopTick() }
+    if(!playNow){ if(!keepAudio){ audio.pause(); playing=false } syncBtn(); freeze(); stopTick() }
     return;
   }
   hosted(p.hizb).then(function(m){
@@ -588,13 +588,13 @@ function startPart(i,playNow){
       single=true; verses=m.verses; singleSrc=MEDIA+('h'+p.hizb+'.mp3');
       idx=startIdx(verses,p.hizb);
       if(audio.dataset.src && audio.dataset.src!==singleSrc){ audio.dataset.src='' }
-      if(playNow){ playing=true; playVerse(idx) } else { audio.pause(); playing=false; syncBtn() }
+      if(playNow){ playing=true; playVerse(idx) } else { if(!keepAudio){ audio.pause(); playing=false } syncBtn() }
       return;
     }
     single=false; audio.dataset.src='';
     return loadVerses(p.hizb).then(function(v){ verses=v; idx=startIdx(v,p.hizb); if(playNow){ playing=true; playVerse(idx) } });
   });
-  if(!playNow){ audio.pause(); playing=false; syncBtn(); freeze(); stopTick() }
+  if(!playNow){ if(!keepAudio){ audio.pause(); playing=false } syncBtn(); freeze(); stopTick() }
 }
 
 function renderParts(){
@@ -894,13 +894,14 @@ function partOf(key,name,x){
   if(unitOf(x)==='juz') return {key:key,name:name,juz:v,hizb:2*v-1};
   return {key:key,name:name,hizb:v};
 }
+var keepAudio=false;
 function showDay(k,push){
   var d=(plan&&plan.days[k])||{}, list=[];
   var H=hv(d.hifz), Q=hv(d.qareeb), B=hv(d.baaeed);
   var pa=partOf(k+'.hifz','الحفظ الجديد',d.hifz); if(pa) list.push(pa);
   var pb=partOf(k+'.qareeb','حزب القريب',d.qareeb); if(pb) list.push(pb);
   var pc=partOf(k+'.baaeed',(unitOf(d.baaeed)==='juz'?'المراجعة البعيد':'حزب البعيد'),d.baaeed); if(pc) list.push(pc);
-  saveLeft(); freeze(); stopTick(); parts=list; cur=-1; verses=[]; audio.pause(); playing=false; syncBtn(); left=900; tmDeadline=0; tmKey=null
+  saveLeft(); freeze(); stopTick(); parts=list; cur=-1; verses=[]; if(!keepAudio){ audio.pause(); playing=false } syncBtn(); left=900; tmDeadline=0; tmKey=null
   var t=new Date(), ex='';
   if(k===TODAYK) ex=' · '+ar(t.getDate())+'/'+ar(t.getMonth()+1);
   var wkNum=null;
@@ -1701,6 +1702,15 @@ main{padding:10px 12px 90px}
 
   var _sd=window.showDay;
   window.showDay=function(){ var r=_sd.apply(null,arguments); try{ paintWeek() }catch(e){}; return r };
+  var _sd2=window.showDay;
+  window.showDay=function(){
+    var a=window.audio, was=a&&!a.paused&&a.currentTime>0;
+    if(!was) return _sd2.apply(null,arguments);
+    try{ keepAudio=true }catch(e){}
+    var r=_sd2.apply(null,arguments);
+    setTimeout(function(){ try{ keepAudio=false }catch(e){} },3000);
+    return r;
+  };
   setTimeout(function(){ try{ paintWeek() }catch(e){} },600);
 
   var sw=document.createElement('div'); sw.id='setwrap';
