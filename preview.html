@@ -1645,9 +1645,14 @@ main{padding:10px 12px 90px}
     return _ow.apply(null,arguments);
   };
 
+  function repLabel(v){
+    var n=String(v||'1').replace(/[٠-٩]/g,function(c){return String(c.charCodeAt(0)-0x660)});
+    if(n==='1') return '1 مرة';
+    return n+' مرات';
+  }
   function relabel(){
     document.querySelectorAll('#parts .pspd').forEach(function(b){ var v=b.textContent.replace(/[^0-9.×]/g,'')||'1×'; b.innerHTML='<small>سرعة</small><b>⏱ '+v+'</b>' });
-    document.querySelectorAll('#parts .prpt').forEach(function(b){ var m=b.textContent.match(/[0-9٠-٩]+/); b.innerHTML='<small>تكرار</small><b>🔁 '+(m?m[0]:'1')+' مرات</b>' });
+    document.querySelectorAll('#parts .prpt').forEach(function(b){ var m=b.textContent.match(/[0-9٠-٩]+/); b.innerHTML='<small>تكرار</small><b>🔁 '+repLabel(m?m[0]:'1')+'</b>' });
   }
   var _rp0=window.renderParts;
   window.renderParts=function(){ var r=_rp0.apply(null,arguments); try{ relabel() }catch(e){}; return r };
