@@ -429,7 +429,7 @@ var PP={};
 function prefetchV(v){ if(!v) return; var k=v.k||v; var u=evUrl(k); if(PP[u]) return; try{ var a=new Audio(); a.preload='auto'; a.src=u; PP[u]=a }catch(e){} var ks=Object.keys(PP); if(ks.length>10){ try{ PP[ks[0]].src='' }catch(e){}; delete PP[ks[0]] } }
 
 function loadVerses(h){
-  var key='v2.'+h, cached=localStorage.getItem(key);
+  var key='v3.'+h, cached=localStorage.getItem(key);
   if(cached){try{return Promise.resolve(JSON.parse(cached))}catch(e){}}
   var pages=pagesOf(h), out=[], i=0;
   function step(){
