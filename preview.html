@@ -1355,6 +1355,31 @@ function sizeLine(s){
   if(s.unknown) t = (t? t+' + ' : '')+ar(s.unknown)+' \u062d\u0632\u0628 \u0645\u0634 \u0645\u0639\u0631\u0648\u0641 \u0627\u0644\u062d\u062c\u0645';
   return t;
 }
+function dlProg(h,got,total){
+  try{
+    var f=document.getElementById('dlfill'), sb=document.getElementById('dlsub');
+    if(f && total) f.style.width=Math.max(0,Math.min(100,Math.round(got*100/total)))+'%';
+    if(sb) sb.textContent='\u062d\u0632\u0628 '+ar(h)+' \u00b7 '+mbOf(got)+' / '+mbOf(total)+' \u0645\u064a\u062c\u0627';
+  }catch(e){}
+}
+function fetchInto(c,u,h){
+  return fetch(u,{mode:'cors'}).then(function(r){
+    if(!r.ok) throw new Error('s'+r.status);
+    var total=+(r.headers.get('content-length')||0);
+    if(!r.body || !r.body.getReader || !total){ return c.put(u,r) }
+    var reader=r.body.getReader(), chunks=[], got=0;
+    return (function pump(){
+      return reader.read().then(function(st){
+        if(st.done){
+          var blob=new Blob(chunks,{type:r.headers.get('content-type')||'audio/mpeg'});
+          return c.put(u,new Response(blob,{headers:{'Content-Type':blob.type,'Content-Length':String(blob.size)}}));
+        }
+        chunks.push(st.value); got+=st.value.length; dlProg(h,got,total);
+        return pump();
+      });
+    })();
+  });
+}
 function dlHizb(h){
   return new Promise(function(res,rej){
     if(localStorage.getItem('off.'+h)==='1'){ res(); return }
@@ -1379,7 +1404,7 @@ function dlHizb(h){
             var ok=false;
             for(var a=0;a<3 && !ok;a++){
               if(dlAbort) throw new Error('cancel');
-              try{ var r=await fetch(urls[i],{mode:'cors'}); if(!r.ok) throw new Error('s'+r.status); await c.put(urls[i],r); ok=true }
+              try{ await fetchInto(c,urls[i],h); ok=true }
               catch(e){ await new Promise(function(z){setTimeout(z,700*(a+1))}) }
             }
             if(!ok) throw new Error('net');
@@ -1597,6 +1622,13 @@ main{padding:10px 12px 90px}
 .pacts{grid-area:acts;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}
 .pacts>button{min-height:44px;font-size:16px}
 .off{position:static;margin-top:2px;grid-column:1/-1}
+
+/* b39: bigger labels + 44px tap targets */
+.pspd small,.prpt small{font-size:12.5px}
+.pspd b,.prpt b{font-size:13.5px}
+#wkHandle{min-width:44px;min-height:44px;padding:0}
+#wkClose.wkx{min-width:44px;min-height:44px;padding:0}
+.cntbtn{min-width:44px;min-height:44px}
 </style>
 <script>
 (function(){
@@ -1664,6 +1696,14 @@ main{padding:10px 12px 90px}
   var _ow2=window.openWeeks; window.openWeeks=function(){ var r=_ow2.apply(null,arguments); sideSync(); return r };
   var _cw2=window.closeWeeks; window.closeWeeks=function(){ var r=_cw2.apply(null,arguments); sideSync(); return r };
   window.addEventListener('resize',sideSync);
+  // b39: transport bar shows itself while audio is playing
+  (function(){
+    var tb=g('topbar'); if(!tb||typeof audio==='undefined') return;
+    function showBar(){ tb.classList.remove('mini') }
+    function hideBar(){ try{ tb.classList.toggle('mini',!!barMini) }catch(e){} }
+    ['play','playing'].forEach(function(ev){ audio.addEventListener(ev,showBar) });
+    ['pause','ended'].forEach(function(ev){ audio.addEventListener(ev,hideBar) });
+  })();
 })();
 </script>
 </body>
