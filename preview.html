@@ -131,7 +131,7 @@ tr.rest td{color:var(--mute);font-weight:800}
 .pagecut{overflow:hidden;position:relative;max-width:760px;margin:0 auto 10px;background:#fff;border-radius:8px}
 #imgov .pagecut img{margin:0;border-radius:0;max-width:100%}
 .hzmark{position:absolute;left:0;right:0;height:0;border-top:3px dashed var(--teal);pointer-events:none}
-.hzmark span{position:absolute;right:8px;top:-12px;background:var(--teal);color:#fff;font-family:inherit;font-weight:900;font-size:11px;padding:1px 8px;border-radius:999px}
+.hzmark span{position:absolute;right:8px;top:-19px;background:var(--teal);color:#fff;font-family:inherit;font-weight:900;font-size:10px;padding:1px 7px;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.18)}
 body.imgopen #imgov{padding-top:calc(var(--barh,80px) + 8px)}
 #imgClose{display:none !important}
 .hint{color:var(--mute);font-size:15px;text-align:center;margin:18px 0}
@@ -361,7 +361,7 @@ var cyclesLeft=1, seqOn=false, seqPos=0, seqCycles=1, seqLeft=1, single=false, s
 function ar(n){return String(n)}   /* أرقام إنجليزي 0-9 */
 function p3(n){n=String(n);while(n.length<3)n='0'+n;return n}
 function mmss(s){s=Math.max(0,Math.floor(s));return ar(Math.floor(s/60))+':'+ar(('0'+(s%60)).slice(-2))}
-function pagesOf(h){var a=RUBP[4*(h-1)],b=RUBP[4*h]-1,o=[];for(var p=a;p<=b;p++)o.push(p);return o}
+function pagesOf(h){var a=RUBP[4*(h-1)],b=(h<60?RUBP[4*h]:605)-1,o=[];for(var p=a;p<=b;p++)o.push(p);return o}
 /* الجزء = حزبين بالظبط: الجزء j = الحزب (2j-1) والحزب (2j) */
 var HZSTART={"2":[11,0.641,1],"6":[51,0.7025,1],"7":[62,0.0512,1],"8":[72,0.574,1],"10":[92,0.0507,1],"12":[112,0.3112,1],"13":[121,0.7676,1],"20":[192,0.1794,1],"21":[201,0.7656,1],"24":[231,0.1171,1],"28":[272,0.6371,2],"30":[292,0.2479,2],"32":[312,0.241,2],"38":[371,0.9005,2],"42":[413,0.2431,2],"44":[431,0.1183,2],"46":[451,0.5723,2],"50":[491,0.1161,2],"51":[502,0.3756,2],"52":[513,0.3154,2],"54":[531,0.4419,2],"60":[591,0.5063,2]};
 var JUZPAGE=[1,22,42,62,82,102,122,142,162,182,202,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
