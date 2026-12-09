@@ -15,7 +15,7 @@ if(!A.getItem('hizbLang'))A.setItem('hizbLang','ar');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6c93a">
-<meta name="build" content="b43">
+<meta name="build" content="b44">
 <link rel="manifest" href="manifest.webmanifest">
 <title>جدول الراسخات</title>
 <style>
@@ -1586,6 +1586,13 @@ main{padding:10px 12px 90px}
 #wbMain{flex:1;min-width:0;text-align:center;color:#fff}
 #wbNum{font-size:19px;font-weight:900;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #wbSub{font-size:11.5px;font-weight:800;opacity:.85;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pickmenu{position:fixed;inset:0;z-index:120;background:rgba(40,20,60,.45);display:flex;align-items:flex-end;justify-content:center}
+#pickmenu .pmbox{width:100%;max-width:520px;background:#fffdf6;border-radius:18px 18px 0 0;padding:12px 12px 18px;box-shadow:0 -6px 24px rgba(0,0,0,.25)}
+#pickmenu .pmtitle{font-size:15px;font-weight:900;color:#5a2b8c;text-align:center;margin-bottom:10px}
+#pickmenu .pmgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+#pickmenu .pmopt{min-height:46px;border-radius:12px;border:2px solid var(--pink);background:#fff;color:var(--pur);font-family:inherit;font-weight:900;font-size:14px}
+#pickmenu .pmopt.on{background:var(--teal);border-color:var(--teal);color:#fff}
+#pickmenu .pmclose{display:block;width:100%;margin-top:10px;min-height:42px;border-radius:12px;border:0;background:#eee7f7;color:#5a2b8c;font-family:inherit;font-weight:900;font-size:14px}
 #hdrPlay{flex:0 0 auto;width:36px;min-width:36px;height:36px;border-radius:11px;background:var(--teal);color:#fff;border:0;font-size:15px;font-family:inherit;font-weight:900;padding:0;line-height:1}
 #imgov>#trbar{position:sticky;top:0;z-index:6;margin:0 0 6px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 #wbBack{margin-top:5px;background:#fffdf6;color:#5a2b8c;border:0;border-radius:999px;font-family:inherit;font-weight:900;font-size:11px;padding:3px 10px;min-height:26px;box-shadow:0 2px 0 rgba(0,0,0,.15)}
@@ -1835,6 +1842,50 @@ main{padding:10px 12px 90px}
     }
     trSync();
   }
+
+  var pickEl=null;
+  function closePick(){ if(pickEl){ pickEl.remove(); pickEl=null } }
+  function openPick(kind, idx){
+    closePick();
+    var parr=window.parts||[], pp=parr[idx];
+    var spd=(window.SPDL&&window.SPDL.length)?window.SPDL:[0.75,1,1.25,1.5,2];
+    var curS=(typeof window.speed!=='undefined')?window.speed:1;
+    var curR=(pp&&typeof partRep==='function')?partRep(pp):1;
+    pickEl=document.createElement('div'); pickEl.id='pickmenu';
+    var vals=[], html='';
+    if(kind==='speed'){ vals=spd; html='<div class="pmtitle">السرعة</div><div class="pmgrid">' }
+    else { for(var n=1;n<=10;n++){ vals.push(n) } html='<div class="pmtitle">التكرار</div><div class="pmgrid">' }
+    for(var i=0;i<vals.length;i++){
+      var v=vals[i], on=(kind==='speed')?(v===curS):(v===curR);
+      html+='<button type="button" class="pmopt'+(on?' on':'')+'" data-v="'+v+'">'+(kind==='speed'?(v+'×'):('×'+v))+'</button>';
+    }
+    html+='</div><button type="button" class="pmclose">إلغاء</button>';
+    pickEl.innerHTML='<div class="pmbox">'+html+'</div>';
+    pickEl.addEventListener('click',function(ev){
+      var o=ev.target.closest?ev.target.closest('.pmopt'):null;
+      if(o){
+        var v=+o.getAttribute('data-v');
+        if(kind==='speed'){
+          try{ window.speed=v; audio.playbackRate=v; localStorage.setItem('speed',String(v)); var sel=g('speed'); if(sel) sel.value=String(v) }catch(e){}
+          try{ renderParts() }catch(e){}
+        } else {
+          try{ var parr2=window.parts||[], p2=parr2[idx]; setPartRep(p2,v); localStorage.setItem('rep.'+p2.key,String(v)) }catch(e){}
+          try{ renderParts() }catch(e){}
+        }
+        closePick(); return;
+      }
+      if(ev.target===pickEl||(ev.target.closest&&ev.target.closest('.pmclose'))) closePick();
+    },true);
+    document.body.appendChild(pickEl);
+  }
+  document.addEventListener('click',function(e){
+    var t=e.target.closest?e.target.closest('.pacts .pspd,.pacts .prpt'):null; if(!t) return;
+    e.preventDefault(); e.stopPropagation();
+    var card=t.closest('.part'); if(!card) return;
+    var idx=[].indexOf.call(document.querySelectorAll('#parts .part'),card);
+    openPick(t.classList.contains('pspd')?'speed':'rep', idx);
+  },true);
+
   document.addEventListener('click',function(e){
     var t=e.target.closest?e.target.closest('.trplay,.tprev,.tnext,.trimg'):null; if(!t) return;
     e.preventDefault(); e.stopPropagation();
