@@ -738,7 +738,7 @@ function hzMask(p,ov){
         var lim=bh;
         var tb=ov.querySelector('#trbar');
         if(tb){ var tbr=tb.getBoundingClientRect(); if(tbr.height>2&&tbr.bottom>lim&&tbr.bottom<300) lim=tbr.bottom }
-        var top=r.top-r2.top+ov.scrollTop+(a.f0/550)*r.height-(lim+14);
+        var top=r.top-r2.top+ov.scrollTop+(a.f0/550)*r.height-(lim+30);
         var want=Math.max(0,Math.round(top));
         if(Math.abs(ov.scrollTop-want)>2) ov.scrollTop=want;
         if(tries<5) setTimeout(goToAyah,400);
