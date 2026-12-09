@@ -15,7 +15,7 @@ if(!A.getItem('hizbLang'))A.setItem('hizbLang','ar');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6c93a">
-<meta name="build" content="b44">
+<meta name="build" content="b46">
 <link rel="manifest" href="manifest.webmanifest">
 <title>جدول الراسخات</title>
 <style>
@@ -634,7 +634,7 @@ function repOpts(sel){
   return o;
 }
 function spdLabel(){ return String(speed)+'×' }
-var SPDL=[0.75,1,1.25,1.5,2];
+var SPDL=[1,1.5,2,2.5,3];
 function cycleSpeed(){
   var i=SPDL.indexOf(speed); i=(i+1)%SPDL.length; speed=SPDL[i];
   audio.playbackRate=speed; localStorage.setItem('speed',String(speed));
@@ -872,12 +872,12 @@ window.addEventListener('popstate',function(e){
 });
 
 (function initSelects(){
-  var sp=document.getElementById('speed'), rp=document.getElementById('rep'), v=0.75;
+  var sp=document.getElementById('speed'), rp=document.getElementById('rep'), v=1;
   while(v<=3.001){ var o=document.createElement('option'); o.value=String(v); o.textContent=String(v)+'×'; sp.appendChild(o); v=Math.round((v+0.25)*100)/100 }
   sp.value='1';
   for(var r=1;r<=10;r++){ var o2=document.createElement('option'); o2.value=String(r); o2.textContent='×'+ar(r); rp.appendChild(o2) }
   rp.value='1';
-  var s=localStorage.getItem('speed'); if(s){speed=+s; sp.value=s}
+  var s=localStorage.getItem('speed'); if(s){ var ok=false; for(var k=0;k<sp.options.length;k++){ if(sp.options[k].value===String(s)) ok=true } if(ok){ speed=+s; sp.value=String(s) } else { speed=1; localStorage.setItem('speed','1'); sp.value='1' } }
   var r2=localStorage.getItem('rep'); if(r2){rep=+r2; repLeft=rep; rp.value=r2}
   var ac=document.getElementById('aochk'); if(ac){ ac.checked=audioOnly(); ac.onchange=function(){ localStorage.setItem('aoonly',this.checked?'1':'0') } }
   var pa=document.getElementById('pallrep'); if(pa){ pa.innerHTML=repOpts(wirdRep()); pa.value=String(wirdRep()) }
@@ -1586,8 +1586,8 @@ main{padding:10px 12px 90px}
 #wbMain{flex:1;min-width:0;text-align:center;color:#fff}
 #wbNum{font-size:19px;font-weight:900;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #wbSub{font-size:11.5px;font-weight:800;opacity:.85;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#pickmenu{position:fixed;inset:0;z-index:120;background:rgba(40,20,60,.45);display:flex;align-items:flex-end;justify-content:center}
-#pickmenu .pmbox{width:100%;max-width:520px;background:#fffdf6;border-radius:18px 18px 0 0;padding:12px 12px 18px;box-shadow:0 -6px 24px rgba(0,0,0,.25)}
+#pickmenu{position:fixed;inset:0;z-index:120;background:transparent}
+#pickmenu .pmbox{position:absolute;left:0;top:0;width:290px;max-width:calc(100vw - 16px);background:#fffdf6;border:2px solid var(--pink);border-radius:16px;padding:10px;box-shadow:0 10px 24px rgba(40,20,60,.30)}
 #pickmenu .pmtitle{font-size:15px;font-weight:900;color:#5a2b8c;text-align:center;margin-bottom:10px}
 #pickmenu .pmgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 #pickmenu .pmopt{min-height:46px;border-radius:12px;border:2px solid var(--pink);background:#fff;color:var(--pur);font-family:inherit;font-weight:900;font-size:14px}
@@ -1844,11 +1844,13 @@ main{padding:10px 12px 90px}
   }
 
   var pickEl=null;
+  window.addEventListener('scroll',function(){ closePick() },{passive:true});
+  window.addEventListener('resize',function(){ closePick() });
   function closePick(){ if(pickEl){ pickEl.remove(); pickEl=null } }
-  function openPick(kind, idx){
+  function openPick(kind, idx, anchor){
     closePick();
     var parr=window.parts||[], pp=parr[idx];
-    var spd=(window.SPDL&&window.SPDL.length)?window.SPDL:[0.75,1,1.25,1.5,2];
+    var spd=(window.SPDL&&window.SPDL.length)?window.SPDL:[1,1.5,2,2.5,3];
     var curS=(typeof window.speed!=='undefined')?window.speed:1;
     var curR=(pp&&typeof partRep==='function')?partRep(pp):1;
     pickEl=document.createElement('div'); pickEl.id='pickmenu';
@@ -1877,13 +1879,22 @@ main{padding:10px 12px 90px}
       if(ev.target===pickEl||(ev.target.closest&&ev.target.closest('.pmclose'))) closePick();
     },true);
     document.body.appendChild(pickEl);
+    var box=pickEl.querySelector('.pmbox');
+    var bw=box.offsetWidth, bh=box.offsetHeight, M=8;
+    var ar=anchor?anchor.getBoundingClientRect():{left:innerWidth/2,width:0,top:innerHeight-70,bottom:innerHeight-30};
+    var left=Math.round(ar.left+ar.width/2-bw/2);
+    left=Math.max(M,Math.min(left,innerWidth-bw-M));
+    var below=innerHeight-ar.bottom, above=ar.top, top;
+    if(below>=bh+12 || below>=above){ top=Math.round(ar.bottom+8) } else { top=Math.round(ar.top-bh-8) }
+    top=Math.max(M,Math.min(top,innerHeight-bh-M));
+    box.style.left=left+'px'; box.style.top=top+'px';
   }
   document.addEventListener('click',function(e){
     var t=e.target.closest?e.target.closest('.pacts .pspd,.pacts .prpt'):null; if(!t) return;
     e.preventDefault(); e.stopPropagation();
     var card=t.closest('.part'); if(!card) return;
     var idx=[].indexOf.call(document.querySelectorAll('#parts .part'),card);
-    openPick(t.classList.contains('pspd')?'speed':'rep', idx);
+    openPick(t.classList.contains('pspd')?'speed':'rep', idx, t);
   },true);
 
   document.addEventListener('click',function(e){
