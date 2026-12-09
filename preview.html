@@ -1032,6 +1032,7 @@ function renderWeek(){
       if(dk==='thu'){
         var dt0=document.createElement('td'); dt0.textContent=DAYAR[dk]; tr.appendChild(dt0);
         var td1=document.createElement('td'); td1.colSpan=3;
+        if(dd.special){ var lb=document.createElement('div'); lb.className='thuspec'; lb.style.cssText='font:700 13px/1.5 Tajawal,system-ui,sans-serif;color:#8a5a00;margin:0 0 6px;text-align:center'; lb.textContent=dd.special; td1.appendChild(lb) }
         var row0=document.createElement('div'); row0.className='thurow'; row0.id='thuRow';
         td1.appendChild(row0); tr.appendChild(td1);
       } else {
