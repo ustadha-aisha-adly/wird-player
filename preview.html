@@ -15,7 +15,7 @@ if(!A.getItem('hizbLang'))A.setItem('hizbLang','ar');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6c93a">
-<meta name="build" content="b35p1">
+<meta name="build" content="b35p2">
 <link rel="manifest" href="manifest.webmanifest">
 <title>جدول الراسخات</title>
 <style>
@@ -198,7 +198,7 @@ body.hasupd{padding-bottom:96px}
 #wkHandle{background:var(--pur);color:#fff;border:0;border-radius:12px;padding:6px 11px;font-size:19px;font-weight:900;line-height:1;box-shadow:0 2px 0 #3f1d63}
 #wkMask{position:fixed;inset:0;background:rgba(42,34,51,.38);z-index:75;display:none}
 #wkMask.on{display:block}
-#wkdrawer{position:fixed;top:0;right:0;height:100%;width:min(80vw,320px);background:#fffdf6;border-left:3px solid var(--yel);box-shadow:-10px 0 26px rgba(90,43,140,.20);z-index:80;transform:translateX(105%);transition:transform .24s ease;padding:14px 12px 26px;overflow-y:auto}
+#wkdrawer{position:fixed;top:0;right:0;height:100%;width:min(92vw,380px);background:#fffdf6;border-left:3px solid var(--yel);box-shadow:-10px 0 26px rgba(90,43,140,.20);z-index:80;transform:translateX(105%);transition:transform .24s ease;padding:14px 12px 26px;overflow-y:auto}
 #wkdrawer.open{transform:none}
 .wkh{display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:900;color:var(--pur);margin:2px 2px 12px}
 .wkx{background:#fff;border:2px solid var(--pink);color:var(--pur);border-radius:12px;width:38px;height:38px;font-size:16px;font-weight:900}
@@ -207,6 +207,10 @@ body.hasupd{padding-bottom:96px}
 .wkcur[aria-current="true"]{outline:3px solid var(--yel);outline-offset:2px}
 .wklabel{font-size:12px;font-weight:900;color:var(--mute);margin:16px 2px 8px}
 .wklist{display:flex;flex-direction:column;gap:8px}
+.wkback{width:100%;background:#fff;border:2px solid var(--pink);color:var(--pur);border-radius:14px;padding:10px;font-size:14px;font-weight:900;font-family:inherit;margin-bottom:10px}
+.wkacct{font-size:16px;font-weight:900;color:var(--pur);margin:2px 2px 2px;text-align:center}
+#wkAcc table{width:100%;font-size:12px}
+#wkAcc th,#wkAcc td{padding:6px 3px}
 .wkrow{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:#fff;border:2px solid var(--pink);border-radius:14px;padding:11px 12px;font-size:15px;font-weight:900;color:var(--pur);font-family:inherit}
 .wkrow .wnum{flex:0 0 auto;width:27px;height:27px;border-radius:999px;background:#fdeef6;color:var(--pur);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900}
 .wkrow small{margin-inline-start:auto;font-size:11px;font-weight:800;color:var(--mute)}
@@ -228,6 +232,12 @@ body.hasupd{padding-bottom:96px}
   <div class="wkh"><span>الأسابيع</span><button class="wkx" id="wkClose" aria-label="قفل">✕</button></div>
   <div class="wklabel">دورة ١٢ أسبوع — دوسي على أي أسبوع يفتح جدوله</div>
   <div class="wklist" id="wkList"></div>
+  <div id="wkAcc" hidden>
+    <button class="wkback" id="wkBack" type="button">↩ رجوع للأسابيع</button>
+    <h2 class="wkacct" id="wkAccTitle"></h2>
+    <p class="sub" style="margin:2px 0 8px">دوسي على أي يوم يفتح ورده على الشاشة</p>
+    <table id="wk"><thead><tr><th>اليوم</th><th>الجديد</th><th>القريب</th><th>البعيد</th></tr></thead><tbody></tbody></table>
+  </div>
 </aside>
 
 
@@ -257,6 +267,7 @@ body.hasupd{padding-bottom:96px}
   </div>
   <div class="daynav">
     <span id="dayCount">1/7</span>
+    <button class="dbtn" id="backToday" type="button" hidden title="رجوع لورد اليوم" aria-label="رجوع لورد اليوم">↩</button>
     <button class="dbtn" id="prevDay" aria-label="السابق">‹</button>
     <h1 id="dayName">…</h1>
     <button class="dbtn" id="nextDay" aria-label="التالي">›</button>
@@ -271,9 +282,6 @@ body.hasupd{padding-bottom:96px}
     <select id="pallrep" aria-label="تكرار الورد كله"></select>
   </div>
 
-  <h1 class="day" style="margin-top:28px">الجدول الأسبوعي</h1>
-  <p class="sub">دوس على أي يوم يفتح لك ورده</p>
-  <table id="wk"><thead><tr><th>اليوم</th><th>الجديد</th><th>القريب</th><th>البعيد</th></tr></thead><tbody></tbody></table>
   <p class="sub" id="cacheline" style="text-align:center;margin-top:10px"></p>
   <p class="sub" id="hits" style="text-align:center;margin-top:2px;font-size:12px;opacity:.7"></p>
 </main>
@@ -862,13 +870,14 @@ function showDay(k,push){
   document.getElementById('dayName').textContent='أوراد '+(DAYAR[k]||'')+ex;
   var ORDER=['sat','sun','mon','tue','wed','thu','fri'], di=ORDER.indexOf(k);
   document.getElementById('dayCount').textContent=ar((di<0?0:di)+1)+'/'+ar(ORDER.length);
+  var _bt=document.getElementById('backToday'); if(_bt) _bt.hidden=(k===TODAYK);
   document.getElementById('daySub').textContent = parts.length ? 'بصوت الشيخ محمود خليل الحصري · قصر المنفصل' : (d.msg||d.special||'مفيش ورد في اليوم ده');
   renderParts(); setBar();
   document.querySelectorAll('#wk tbody tr').forEach(function(tr){ tr.classList.toggle('sel', tr.getAttribute('data-d')===k) });
   CURK=k;
   if(push!==false && ((history.state&&history.state.day)!==k)){ try{ history.pushState({day:k},'','#'+k) }catch(e){} }
 }
-var WEEKS=null, WEEK=null;
+var WEEKS=null, WEEK=null, MENUW=null;
 function weekData(n){ if(!WEEKS||!WEEKS.weeks) return null; var w=WEEKS.weeks[String(n)]; return (w&&w.days)?w:null }
 function useWeek(n,initial,j){
   if(n!=null){ WEEK=n; plan=weekData(n)||{days:{}} } else { WEEK=null; plan=j||{days:{}} }
@@ -1078,7 +1087,7 @@ function renderWeek(){
       });
     }
     tr.setAttribute('data-d',dk); tr.style.cursor='pointer';
-    tr.onclick=function(){ showDay(dk); var y=document.getElementById('parts').getBoundingClientRect().top+window.pageYOffset-110; window.scrollTo({top:y,behavior:'smooth'}) };
+    tr.onclick=function(){ showDay(dk); try{ closeWeeks() }catch(e){} var y=document.getElementById('parts').getBoundingClientRect().top+window.pageYOffset-110; window.scrollTo({top:y,behavior:'smooth'}) };
     tb.appendChild(tr);
   });
   renderThu();
@@ -1239,6 +1248,15 @@ if('serviceWorker' in navigator){
 function drawWeeks(){
   var box=document.getElementById('wkList'); if(!box) return;
   box.innerHTML='';
+  var acc=document.getElementById('wkAcc');
+  if(MENUW!=null && weekData(MENUW)){
+    box.hidden=true; if(acc) acc.hidden=false;
+    var wd=WEEKS.weeks[String(MENUW)];
+    var t=document.getElementById('wkAccTitle'); if(t) t.textContent=(wd&&wd.title)?wd.title:('الأسبوع '+ar(MENUW));
+    renderWeek();
+    return;
+  }
+  box.hidden=false; if(acc) acc.hidden=true;
   var cur=(WEEKS&&WEEKS.current)||1;
   var ORD=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر'];
   for(var i=1;i<=12;i++){
@@ -1251,7 +1269,7 @@ function drawWeeks(){
     var sm=document.createElement('small'); sm.textContent=(i===cur?'الحالي':(has?'فيه جدول':'فاضي'));
     b.appendChild(num); b.appendChild(tx); b.appendChild(sm);
     if(WEEK===i) b.setAttribute('aria-current','true');
-    b.onclick=(function(n){ return function(){ useWeek(n); closeWeeks() } })(i);
+    b.onclick=(function(n){ return function(){ MENUW=n; useWeek(n); drawWeeks() } })(i);
     box.appendChild(b);
   }
 }
@@ -1259,6 +1277,8 @@ function openWeeks(){ var d=document.getElementById('wkdrawer'),m=document.getEl
 function closeWeeks(){ var d=document.getElementById('wkdrawer'),m=document.getElementById('wkMask'); if(d)d.classList.remove('open'); if(m)m.classList.remove('on') }
 (function(){
   var h=document.getElementById('wkHandle'); if(h) h.onclick=openWeeks;
+  var bk=document.getElementById('wkBack'); if(bk) bk.onclick=function(){ MENUW=null; drawWeeks() };
+  var bt=document.getElementById('backToday'); if(bt) bt.onclick=function(){ showDay(TODAYK) };
   var x=document.getElementById('wkClose'); if(x) x.onclick=closeWeeks;
   var m=document.getElementById('wkMask'); if(m) m.onclick=closeWeeks;
   var cb=document.getElementById('wkCurBtn'); if(cb) cb.onclick=function(){ if(WEEKS) useWeek(WEEKS.current||1); closeWeeks() };
