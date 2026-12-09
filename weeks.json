@@ -448,6 +448,99 @@
      "name": "الجمعة"
     }
    }
+  },
+  "6": {
+   "title": "الأسبوع السادس",
+   "source": "طلب عايشة ١٠ ديسمبر ٢٠٢٦ ١:٢٧ — الحزب ٢٦–٣٠، القريب ٢٥–٢٩، البعيد جزء ٨–١٢ (بتسميه الأسبوع السابع)",
+   "days": {
+    "sat": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 26
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 25
+     },
+     "baaeed": {
+      "unit": "juz",
+      "value": 8
+     },
+     "name": "السبت"
+    },
+    "sun": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 27
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 26
+     },
+     "baaeed": {
+      "unit": "juz",
+      "value": 9
+     },
+     "name": "الأحد"
+    },
+    "mon": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 28
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 27
+     },
+     "baaeed": {
+      "unit": "juz",
+      "value": 10
+     },
+     "name": "الاثنين"
+    },
+    "tue": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 29
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 28
+     },
+     "baaeed": {
+      "unit": "juz",
+      "value": 11
+     },
+     "name": "الثلاثاء"
+    },
+    "wed": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 30
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 29
+     },
+     "baaeed": {
+      "unit": "juz",
+      "value": 12
+     },
+     "name": "الأربعاء"
+    },
+    "thu": {
+     "hifz": null,
+     "qareeb": null,
+     "baaeed": null,
+     "name": "الخميس"
+    },
+    "fri": {
+     "hifz": null,
+     "qareeb": null,
+     "baaeed": null,
+     "name": "الجمعة"
+    }
+   }
   }
  }
 }
