@@ -15,7 +15,7 @@ if(!A.getItem('hizbLang'))A.setItem('hizbLang','ar');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6c93a">
-<meta name="build" content="b35p4">
+<meta name="build" content="b35p5">
 <link rel="manifest" href="manifest.webmanifest">
 <title>جدول الراسخات</title>
 <style>
@@ -842,14 +842,19 @@ document.getElementById('back').onclick=function(){
     if(history.state && history.state.img){ history.back(); } else { closeImgNow(); }
     return;
   }
-  if(history.state && history.state.day && history.state.day!==TODAYK){ history.back(); return }
+  var stb=history.state||{};
+  if((stb.view && stb.view!=='day') || (stb.day && stb.day!==TODAYK)){ history.back(); return }
   window.scrollTo({top:0,behavior:'smooth'});
 };
 window.addEventListener('popstate',function(e){
   var st=e.state||{};
   var ov=document.getElementById('imgov');
   if(ov && ov.classList.contains('open')){ closeImgNow(); if(!st.day || st.day===imgDay) return; }
-  var k=st.day||TODAYK; showDay(k,false);
+  if(st.view==='weeks'){ MENUW=null; openWeeks(true); return }
+  if(st.view==='week'){ MENUW=(st.week!=null?st.week:WEEK); try{ useWeek(MENUW) }catch(x){} openWeeks(true); return }
+  MENUW=null; closeWeeks(true);
+  if(st.week!=null && st.week!==WEEK){ try{ useWeek(st.week) }catch(x){} }
+  showDay(st.day||TODAYK,false);
 });
 
 (function initSelects(){
@@ -894,7 +899,7 @@ function showDay(k,push){
   renderParts(); setBar();
   document.querySelectorAll('#wk tbody tr').forEach(function(tr){ tr.classList.toggle('sel', tr.getAttribute('data-d')===k) });
   CURK=k;
-  if(push!==false && ((history.state&&history.state.day)!==k)){ try{ history.pushState({day:k},'','#'+k) }catch(e){} }
+  if(push!==false && ((history.state&&history.state.day)!==k)){ pushView({view:'day',day:k,week:WEEK}) }
 }
 var WEEKS=null, WEEK=null, MENUW=null;
 function weekData(n){ if(!WEEKS||!WEEKS.weeks) return null; var w=WEEKS.weeks[String(n)]; return (w&&w.days)?w:null }
@@ -902,7 +907,7 @@ function useWeek(n,initial,j){
   if(n!=null){ WEEK=n; plan=weekData(n)||{days:{}} } else { WEEK=null; plan=j||{days:{}} }
   var t=new Date(); var map={0:'sun',1:'mon',2:'tue',3:'wed',4:'thu',5:'fri',6:'sat'};
   var k=map[t.getDay()]; TODAYK=k;
-  try{ history.replaceState({day:k,week:WEEK},'','#'+k) }catch(e){}
+  replaceView({day:k,week:WEEK})
   showDay(k,false);
   if(!plan.days || !Object.keys(plan.days).length){
     document.getElementById('daySub').textContent='الأسبوع '+(n!=null?ar(n):'')+' لسه من غير جدول — مستنيين ملف الأسابيع';
@@ -1106,7 +1111,7 @@ function renderWeek(){
       });
     }
     tr.setAttribute('data-d',dk); tr.style.cursor='pointer';
-    tr.onclick=function(){ showDay(dk); try{ closeWeeks() }catch(e){} var y=document.getElementById('parts').getBoundingClientRect().top+window.pageYOffset-110; window.scrollTo({top:y,behavior:'smooth'}) };
+    tr.onclick=function(){ showDay(dk); try{ closeWeeks(true) }catch(e){} var y=document.getElementById('parts').getBoundingClientRect().top+window.pageYOffset-110; window.scrollTo({top:y,behavior:'smooth'}) };
     tb.appendChild(tr);
   });
   renderThu();
@@ -1305,7 +1310,7 @@ function allHizbs(list){
   list.forEach(function(n){ weekHizbs(n).forEach(function(h){ if(out.indexOf(h)<0) out.push(h) }) });
   return out;
 }
-function mbOf(b){ var mb=b/1048576; return mb>=100 ? String(Math.round(mb)) : mb.toFixed(0) }
+function mbOf(b){ var mb=b/1048576; return mb>=100 ? String(Math.round(mb)) : (Math.round(mb*10)/10).toFixed(1) }
 function sizeOf(hs){
   return Promise.all(hs.map(function(h){ return hszOf(h) })).then(function(sz){
     var tot=0, unk=0, have=0;
@@ -1439,6 +1444,14 @@ async function doDelWeek(n){
   if(kept.length) msg += ' \u00b7 \u062d\u0632\u0628 '+kept.map(ar).join(' \u0648 ')+' \u0645\u0634\u062a\u0631\u0643 \u0645\u0639 \u0623\u0633\u0628\u0648\u0639 \u062a\u0627\u0646\u064a \u0641\u0627\u062a\u0633\u0627\u0628';
   toast(msg);
 }
+function hstate(){ return history.state||{} }
+function pushView(st){ try{ history.pushState(st,'','#'+(st.day||'main')) }catch(e){} }
+function replaceView(st){
+  var cur=hstate(), nx={};
+  for(var k in cur){ nx[k]=cur[k] }
+  for(var k2 in st){ nx[k2]=st[k2] }
+  try{ history.replaceState(nx,'','#'+(nx.day||'main')) }catch(e){}
+}
 function drawWeeks(){
   var box=document.getElementById('wkList'); if(!box) return;
   box.innerHTML='';
@@ -1490,16 +1503,27 @@ function drawWeeks(){
     var sm=document.createElement('small'); sm.textContent=(i===cur?'الحالي':(has?'فيه جدول':'فاضي'));
     b.appendChild(num); b.appendChild(tx); b.appendChild(sm);
     if(WEEK===i) b.setAttribute('aria-current','true');
-    b.onclick=(function(n){ return function(){ MENUW=n; useWeek(n); drawWeeks() } })(i);
+    b.onclick=(function(n){ return function(){ MENUW=n; useWeek(n); drawWeeks(); replaceView({view:'week',week:n,day:CURK}) } })(i);
     box.appendChild(b);
   }
 }
-function openWeeks(){ var d=document.getElementById('wkdrawer'),m=document.getElementById('wkMask'); drawWeeks(); if(d)d.classList.add('open'); if(m)m.classList.add('on') }
-function closeWeeks(){ var d=document.getElementById('wkdrawer'),m=document.getElementById('wkMask'); if(d)d.classList.remove('open'); if(m)m.classList.remove('on') }
+function openWeeks(noHist){
+  var d=document.getElementById('wkdrawer'),m=document.getElementById('wkMask');
+  var wasOpen=!!(d && d.classList.contains('open'));
+  drawWeeks(); if(d)d.classList.add('open'); if(m)m.classList.add('on');
+  if(!noHist && !wasOpen){ pushView(MENUW!=null?{view:'week',week:MENUW,day:CURK}:{view:'weeks',week:WEEK,day:CURK}) }
+}
+function closeWeeks(noHist){
+  var d=document.getElementById('wkdrawer'),m=document.getElementById('wkMask');
+  var wasOpen=!!(d && d.classList.contains('open'));
+  if(d)d.classList.remove('open'); if(m)m.classList.remove('on');
+  var st=history.state||{};
+  if(!noHist && wasOpen && st.view && st.view!=='day'){ try{ history.back() }catch(e){} }
+}
 (function(){
   var h=document.getElementById('wkHandle'); if(h) h.onclick=openWeeks;
-  var bk=document.getElementById('wkBack'); if(bk) bk.onclick=function(){ MENUW=null; drawWeeks() };
-  var bt=document.getElementById('backToday'); if(bt) bt.onclick=function(){ showDay(TODAYK) };
+  var bk=document.getElementById('wkBack'); if(bk) bk.onclick=function(){ MENUW=null; drawWeeks(); replaceView({view:'weeks'}) };
+  var bt=document.getElementById('backToday'); if(bt) bt.onclick=function(){ showDay(TODAYK); replaceView({view:'day',day:TODAYK,week:WEEK}) };
   var x=document.getElementById('wkClose'); if(x) x.onclick=closeWeeks;
   var m=document.getElementById('wkMask'); if(m) m.onclick=closeWeeks;
   var cb=document.getElementById('wkCurBtn'); if(cb) cb.onclick=function(){ if(WEEKS) useWeek(WEEKS.current||1); closeWeeks() };
