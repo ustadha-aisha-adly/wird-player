@@ -15,7 +15,7 @@ if(!A.getItem('hizbLang'))A.setItem('hizbLang','ar');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6c93a">
-<meta name="build" content="b42">
+<meta name="build" content="b43">
 <link rel="manifest" href="manifest.webmanifest">
 <title>جدول الراسخات</title>
 <style>
@@ -1586,6 +1586,8 @@ main{padding:10px 12px 90px}
 #wbMain{flex:1;min-width:0;text-align:center;color:#fff}
 #wbNum{font-size:19px;font-weight:900;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #wbSub{font-size:11.5px;font-weight:800;opacity:.85;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hdrPlay{flex:0 0 auto;width:36px;min-width:36px;height:36px;border-radius:11px;background:var(--teal);color:#fff;border:0;font-size:15px;font-family:inherit;font-weight:900;padding:0;line-height:1}
+#imgov>#trbar{position:sticky;top:0;z-index:6;margin:0 0 6px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 #wbBack{margin-top:5px;background:#fffdf6;color:#5a2b8c;border:0;border-radius:999px;font-family:inherit;font-weight:900;font-size:11px;padding:3px 10px;min-height:26px;box-shadow:0 2px 0 rgba(0,0,0,.15)}
 #setwrap{margin-top:16px}
 #setTgl{width:100%;background:#fff;border:2px dashed var(--pink);color:var(--pur);min-height:46px;border-radius:14px;font-weight:900;font-size:14px}
@@ -1779,6 +1781,17 @@ main{padding:10px 12px 90px}
     b.innerHTML=h;
     return b;
   }
+  var hbEl=null;
+  function hdrBtn(){
+    var tb=document.querySelector('#topbar .tbrow'); if(!tb) return null;
+    if(!hbEl||!tb.contains(hbEl)){
+      hbEl=document.createElement('button'); hbEl.id='hdrPlay'; hbEl.type='button'; hbEl.setAttribute('aria-label','تشغيل/إيقاف الصوت'); hbEl.textContent='\u23f8';
+      hbEl.onclick=function(){ var p2=g('play'); if(p2) p2.click(); setTimeout(function(){ try{ trSync() }catch(e){} },120) };
+      var up=tb.querySelector('#updtop');
+      if(up&&up.parentNode===tb){ tb.insertBefore(hbEl,up) } else { tb.appendChild(hbEl) }
+    }
+    return hbEl;
+  }
   function trSync(){
     var src=document.getElementById('seektxt'), sk=document.getElementById('seek'), pb=document.getElementById('play');
     var b=document.getElementById('trbar'); if(!b) return;
@@ -1786,6 +1799,13 @@ main{padding:10px 12px 90px}
     if(t&&src&&t.textContent!==src.textContent) t.textContent=src.textContent;
     if(sl&&sk&&document.activeElement!==sl) sl.value=sk.value;
     if(p&&pb){ var pausing=/\u23f8|\u0625\u064a\u0642\u0627\u0641/.test(pb.textContent); if(p.textContent!==(pausing?'\u23f8':'\u25b6')) p.textContent=pausing?'\u23f8':'\u25b6' }
+    var hb=hdrBtn();
+    if(hb){
+      var au=window.audio, loaded=!!(au&&((au.currentSrc||au.src)&&(au.currentTime>0||!au.paused)));
+      hb.style.display=loaded?'':'none';
+      var t2=(au&&!au.paused)?'\u23f8':'\u25b6';
+      if(hb.textContent!==t2) hb.textContent=t2;
+    }
   }
   function trPlace(){
     var dr=g('wkdrawer'), open=!!(dr&&dr.classList.contains('open'));
@@ -1793,7 +1813,8 @@ main{padding:10px 12px 90px}
     for(var q=0;q<cards.length;q++){ if(cards[q].classList.contains('on')) trIdx=q }
     if(trIdx>=cards.length) trIdx=-1;
     var card=(trIdx>=0&&cards[trIdx])?cards[trIdx]:null;
-    var slot=card?('card'+trIdx):'';
+    var ov=g('imgov'), ovOpen=!!(ov&&(ov.classList.contains('open')||getComputedStyle(ov).display==='block'));
+    var slot=ovOpen?'imgov':(card?('card'+trIdx):'');
     if(slot!==trSlot){
       var old=document.querySelectorAll('#trbar'); for(var q=0;q<old.length;q++){ old[q].remove() }
       document.querySelectorAll('#parts .pacts').forEach(function(a){ a.style.display=''; [].forEach.call(a.children,function(ch){ ch.style.display='' }) });
@@ -1802,6 +1823,9 @@ main{padding:10px 12px 90px}
       if(slot==='drawer'){
         var head=dr.querySelector('.wkh'); var b=trMake(true);
         if(head&&head.parentNode){ head.parentNode.insertBefore(b, head.nextSibling) } else { dr.insertBefore(b, dr.firstChild) }
+      } else if(slot==='imgov'){
+        var tb0=trMake(true); tb0.style.cssText='width:100%;max-width:100%;min-width:0;box-sizing:border-box';
+        ov.insertBefore(tb0, ov.firstChild);
       } else if(slot){
         var acts=card.querySelector('.pacts');
         var tb=trMake(true); tb.style.cssText='width:100%;max-width:100%;min-width:0;margin:0;box-sizing:border-box;justify-self:stretch;align-self:stretch;grid-column:1 / -1';
