@@ -79,7 +79,10 @@ def build(h):
     m4a = os.path.join(MEDIA, 'a%d.m4a' % h)
     subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','concat','-safe','0','-i',lst,
                     '-c:a','libmp3lame','-b:a','64k','-ac','1','-ar','44100','-write_xing','0',mp3], check=True)
-    subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',mp3,'-c:a','aac','-b:a','24k','-ac','1','-movflags','+faststart',m4a], check=True)
+    # m4a is only an error-fallback in the app (it swaps to it if the mp3 fails to load),
+    # so it is not built by default: keeps the site lean. Set MAKE_M4A=1 to build it.
+    if os.environ.get('MAKE_M4A'):
+        subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',mp3,'-c:a','aac','-b:a','24k','-ac','1','-movflags','+faststart',m4a], check=True)
     meta = {'hizb': h, 'pages': pages_of(h), 'file': 'h%d.mp3' % h,
             'dur': round(dur_of(mp3), 2), 'verses': times}
     with open(os.path.join(MEDIA, 'h%d.json' % h), 'w') as fh:
