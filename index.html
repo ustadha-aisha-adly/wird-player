@@ -15,7 +15,7 @@ if(!A.getItem('hizbLang'))A.setItem('hizbLang','ar');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6c93a">
-<meta name="build" content="b52">
+<meta name="build" content="b53">
 <link rel="manifest" href="manifest.webmanifest">
 <title>جدول الراسخات</title>
 <style>
@@ -2234,33 +2234,8 @@ main{padding:10px 12px 90px}
   };
 
   /* ---- عمود السماع في جدول الأسبوع الرئيسي (نفس الجدول + عمود واحد) ---- */
-  function smBind(root){
-    root.querySelectorAll('[data-play]').forEach(function(b){ b.onclick=function(ev){ ev.stopPropagation(); playPages(b.getAttribute('data-play').split(',').map(Number)) } });
-    root.querySelectorAll('[data-img]').forEach(function(b){ b.onclick=function(ev){ ev.stopPropagation(); showPage(+b.getAttribute('data-img')) } });
-    root.querySelectorAll('[data-done]').forEach(function(b){ b.onclick=function(ev){ ev.stopPropagation(); var p=b.getAttribute('data-done'); toggleDone(p); b.classList.toggle('ok', isDone(p)) } });
-  }
-  function smCol(){
-    var t=document.getElementById('wk'); if(!t) return;
-    var thr=t.querySelector('thead tr');
-    if(thr && !thr.querySelector('.smth')){ var th=document.createElement('th'); th.className='smth'; th.textContent='السماع'; thr.appendChild(th) }
-    var wk=curWeekNum();
-    var rows=t.querySelectorAll('tbody tr');
-    for(var i=0;i<rows.length;i++){
-      var tr=rows[i]; if(tr.querySelector('td.smc')) continue;
-      var dk=DAYKEYS[i]; var td=document.createElement('td'); td.className='smc';
-      var pgs=dk?pagesForWeekDay(wk,dk):null;
-      if(pgs){ var dn=isDone(pgs[0]);
-        td.innerHTML='<span class="smpg">\u2066'+pgs[0]+'–'+pgs[1]+'\u2067</span><div class="smbtns"><button type="button" data-play="'+pgs.join(',')+'">▶</button><button type="button" data-img="'+pgs[0]+'">📖</button><button type="button" data-done="'+pgs[0]+'" class="'+(dn?'ok':'')+'">✓</button></div>';
-      } else { td.textContent='—' }
-      tr.appendChild(td);
-    }
-    smBind(t);
-  }
   setTimeout(function(){ try{ render() }catch(e){} },1500);
   setTimeout(function(){ try{ render() }catch(e){} },3200);
-  var _rw=window.renderWeek;
-  if(typeof _rw==='function'){ window.renderWeek=function(){ var r=_rw.apply(this,arguments); try{ smCol() }catch(e){} return r } }
-  setTimeout(smCol,900);
 
   if(isUnlocked()){ tabs.hidden=false; showTab(2) } else { lockUI() }
 })();
