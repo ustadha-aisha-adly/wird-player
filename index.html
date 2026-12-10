@@ -15,7 +15,7 @@ if(!A.getItem('hizbLang'))A.setItem('hizbLang','ar');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6c93a">
-<meta name="build" content="b53">
+<meta name="build" content="b54">
 <link rel="manifest" href="manifest.webmanifest">
 <title>جدول الراسخات</title>
 <style>
@@ -393,7 +393,7 @@ function hizbsOf(p){return p.juz?juzHizbs(p.juz):[p.hizb]}
 function labelOf(p){return p.juz?('جزء '+ar(p.juz)):('حزب '+ar(p.hizb))}
 
 function p2(n){n=String(n);while(n.length<2)n='0'+n;return n}
-var MEDIA='media/', hmeta={};
+var MEDIA='https://raw.githubusercontent.com/ustadha-aisha-adly/wird-player/main/media/', hmeta={};
 function imgUrl(pg){ return 'https://cdn.quran.ws/svg/pages/v1.1.1/hafs-kfqc/'+p3(pg)+'.svg' }
 function hosted(h){
   if(hmeta[h]!==undefined) return Promise.resolve(hmeta[h]);
@@ -434,6 +434,25 @@ function mediaUrls(p){
   });
 }
 var MCACHE='wardy-media-v1', dlAbort=false, dlPart=null;
+/* نقل الملفات المحمّلة قبل كده لمكان الصوت الجديد (من غير تحميل تاني) */
+(function(){
+  try{
+    if(!window.caches) return;
+    var OLD='https://ustadha-aisha-adly.github.io/wird-player/media/';
+    if(MEDIA.indexOf(OLD)===0) return;
+    mcache().then(function(c){
+      return c.keys().then(function(reqs){
+        var jobs=[];
+        for(var i=0;i<reqs.length;i++){ (function(u){
+          if(u.indexOf(OLD)!==0) return;
+          var nu=MEDIA+u.slice(OLD.length);
+          jobs.push(c.match(nu).then(function(hit){ if(hit) return; return c.match(u).then(function(res){ if(res) return c.put(nu,res) }) }));
+        })(reqs[i].url) }
+        return Promise.all(jobs);
+      });
+    }).catch(function(){});
+  }catch(e){}
+})();
 function mcache(){ return caches.open(MCACHE) }
 function cachedUrl(u){
   if(!window.caches) return Promise.resolve(u);
