@@ -15,7 +15,7 @@ if(!A.getItem('hizbLang'))A.setItem('hizbLang','ar');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6c93a">
-<meta name="build" content="b49">
+<meta name="build" content="b50">
 <link rel="manifest" href="manifest.webmanifest">
 <title>جدول الراسخات</title>
 <style>
@@ -803,6 +803,7 @@ function closeImgNow(){
   var ov=document.getElementById('imgov'); ov.classList.remove('open'); document.body.classList.remove('imgopen');
   document.getElementById('imgClose').hidden=true; ov.scrollTop=0;
   document.getElementById('back').textContent='رجوع';
+  try{ imgExitT=0 }catch(e){}
 }
 
 function dlUI(show,title,sub,pct){
@@ -896,9 +897,20 @@ document.getElementById('dlcancel').onclick=function(){
   dlUI(false);
 };
 document.getElementById('dlretry').onclick=function(){ if(dlPart){ var q=dlPart; ensurePart(q).then(function(){}) } };
-document.getElementById('imgClose').onclick=function(){
-  if(history.state && history.state.img){ history.back(); } else { closeImgNow(); }
-};
+var imgExitT=0;
+function imgExit(){
+  var now=Date.now(), ov=document.getElementById('imgov');
+  if(!ov || !ov.classList.contains('open')) return;
+  if(now-imgExitT<3500){ imgExitT=0; closeImgNow(); try{ if(history.state && history.state.img){ history.replaceState({view:'day',day:(imgDay||CURK),week:WEEK},'','#'+(imgDay||CURK)) } }catch(e){} return }
+  imgExitT=now;
+  var b=document.getElementById('back'); if(b) b.textContent='دوسي تاني للإغلاق';
+  try{ window.toast('دوسي تاني عشان تقفلي الصفحات') }catch(e){}
+  setTimeout(function(){
+    if(Date.now()-imgExitT>=3400){ imgExitT=0; var bb=document.getElementById('back'); var o=document.getElementById('imgov');
+      if(bb && o && o.classList.contains('open')) bb.textContent='✕ إغلاق' }
+  },3600);
+}
+document.getElementById('imgClose').onclick=function(){ imgExit() };
 
 document.getElementById('play').onclick=function(){
   if(cur<0){ if(parts.length) startPart(0,true); return }
@@ -937,10 +949,7 @@ document.getElementById('pallrep').onchange=function(){ localStorage.setItem('re
 document.getElementById('prevDay').onclick=function(){ stepDay(-1) };
 document.getElementById('nextDay').onclick=function(){ stepDay(1) };
 document.getElementById('back').onclick=function(){
-  if(document.getElementById('imgov').classList.contains('open')){
-    if(history.state && history.state.img){ history.back(); } else { closeImgNow(); }
-    return;
-  }
+  if(document.getElementById('imgov').classList.contains('open')){ imgExit(); return; }
   var stb=history.state||{};
   if((stb.view && stb.view!=='day') || (stb.day && stb.day!==TODAYK)){ history.back(); return }
   window.scrollTo({top:0,behavior:'smooth'});
@@ -951,7 +960,7 @@ window.addEventListener('popstate',function(e){
   if(!e.state && LASTSUB){ LASTSUB=false; closeWeeks(true); showDay(CURK,false); pushView({view:'day',day:CURK,week:WEEK}); return }
   LASTSUB=false;
   var ov=document.getElementById('imgov');
-  if(ov && ov.classList.contains('open')){ closeImgNow(); if(!st.day || st.day===imgDay) return; }
+  if(ov && ov.classList.contains('open')){ closeImgNow(); return; }
   if(st.view==='weeks'){ MENUW=null; openWeeks(true); return }
   if(st.view==='week'){ MENUW=(st.week!=null?st.week:WEEK); try{ useWeek(MENUW) }catch(x){} openWeeks(true); return }
   MENUW=null; closeWeeks(true);
@@ -989,7 +998,10 @@ function showDay(k,push){
   var pa=partOf(k+'.hifz','الحفظ الجديد',d.hifz); if(pa) list.push(pa);
   var pb=partOf(k+'.qareeb','حزب القريب',d.qareeb); if(pb) list.push(pb);
   var pc=partOf(k+'.baaeed',(unitOf(d.baaeed)==='juz'?'المراجعة البعيد':'حزب البعيد'),d.baaeed); if(pc) list.push(pc);
-  saveLeft(); freeze(); stopTick(); parts=list; cur=-1; verses=[]; if(!keepAudio){ audio.pause(); playing=false } syncBtn(); left=900; tmDeadline=0; tmKey=null
+  saveLeft(); freeze(); stopTick();
+  var _live=!!(audio && (audio.currentSrc||audio.src) && (!audio.paused || audio.currentTime>0));
+  var _snap=_live?{cur:cur,verses:verses,idx:idx,single:single,singleSrc:singleSrc,segs:segs,segIdx:segIdx,repLeft:repLeft,cyclesLeft:cyclesLeft,seqOn:seqOn,playing:playing,key:((cur>=0&&parts[cur])?parts[cur].key:null),name:((cur>=0&&parts[cur])?parts[cur].name:(window.NPLABEL||''))}:null;
+  parts=list; cur=-1; verses=[]; if(!keepAudio && !_live){ audio.pause(); playing=false } syncBtn(); left=900; tmDeadline=0; tmKey=null
   var t=new Date(), ex='';
   if(k===TODAYK) ex=' · '+ar(t.getDate())+'/'+ar(t.getMonth()+1);
   var wkNum=null;
@@ -1005,6 +1017,13 @@ function showDay(k,push){
   document.getElementById('daySub').textContent = parts.length ? 'بصوت الشيخ محمود خليل الحصري · قصر المنفصل' : (d.msg||d.special||'مفيش ورد في اليوم ده');
   renderParts(); setBar();
   document.querySelectorAll('#wk tbody tr').forEach(function(tr){ tr.classList.toggle('sel', tr.getAttribute('data-d')===k) });
+  if(_snap){
+    verses=_snap.verses; idx=_snap.idx; single=_snap.single; singleSrc=_snap.singleSrc; segs=_snap.segs; segIdx=_snap.segIdx;
+    repLeft=_snap.repLeft; cyclesLeft=_snap.cyclesLeft; seqOn=_snap.seqOn; playing=_snap.playing;
+    cur=-1; for(var _z=0;_z<parts.length;_z++){ if(parts[_z].key===_snap.key){ cur=_z; break } }
+    if(_snap.name){ var _tb=document.getElementById('tbTitle'); if(_tb) _tb.textContent=_snap.name }
+    try{ syncBtn() }catch(e){}
+  }
   CURK=k;
   if(push!==false && ((history.state&&history.state.day)!==k)){ pushView({view:'day',day:k,week:WEEK}) }
 }
