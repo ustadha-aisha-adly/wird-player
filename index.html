@@ -1047,21 +1047,36 @@ function showDay(k,push){
   if(push!==false && ((history.state&&history.state.day)!==k)){ pushView({view:'day',day:k,week:WEEK}) }
 }
 var WEEKS=null, WEEK=null, MENUW=null;
+/* ===== الأسبوع الحالي من التاريخ ===== */
+/* الأسبوع 6 (حسب ترقيم التطبيق) بدأ السبت ١٢ ديسمبر ٢٠٢٦ — من سجل خطة التثبيت: أسبوع ٥ = السبت ٥ ديسمبر، وأسبوع ٦ = السبت ١٢ ديسمبر */
+var ANCHOR_WEEK = 6, ANCHOR_SAT = [2026,11,12];
+function nowD(){ return window.__tsNow ? new Date(window.__tsNow) : new Date() }
+function satOf(d){ var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); var back=(x.getDay()+1)%7; x.setDate(x.getDate()-back); return x }
+function autoWeek(){
+  var a=new Date(ANCHOR_SAT[0],ANCHOR_SAT[1],ANCHOR_SAT[2]);
+  var diff=Math.round((satOf(nowD())-a)/604800000);
+  var n=ANCHOR_WEEK+diff;
+  if(n<1) n=1; if(n>12) n=12;
+  return n;
+}
 function weekData(n){ if(!WEEKS||!WEEKS.weeks) return null; var w=WEEKS.weeks[String(n)]; return (w&&w.days)?w:null }
 function useWeek(n,initial,j){
   if(n!=null){ WEEK=n; plan=weekData(n)||{days:{}} } else { WEEK=null; plan=j||{days:{}} }
-  var t=new Date(); var map={0:'sun',1:'mon',2:'tue',3:'wed',4:'thu',5:'fri',6:'sat'};
+  var t=nowD(); var map={0:'sun',1:'mon',2:'tue',3:'wed',4:'thu',5:'fri',6:'sat'};
   var k=map[t.getDay()]; TODAYK=k;
   replaceView({day:k,week:WEEK})
   showDay(k,false);
   if(!plan.days || !Object.keys(plan.days).length){
-    document.getElementById('daySub').textContent='الأسبوع '+(n!=null?ar(n):'')+' لسه من غير جدول — مستنيين ملف الأسابيع';
+    var _aw=autoWeek();
+    document.getElementById('daySub').textContent = (n!=null && n===_aw)
+      ? ('الأسبوع '+ar(n)+' لسه ما اتنزلش — هيتنزل هنا أول ما يوصلك. لحد ساعتها تقدرى تفتحي أي أسبوع فات من ☰')
+      : ('الأسبوع '+(n!=null?ar(n):'')+' لسه من غير جدول — مستنيين ملف الأسابيع');
   }
   thuLoad(); renderWeek(); updateCacheLine(); applyBar(); healOffline(); drawWeeks();
 }
 function bootPlan(){
   fetch('weeks.json?cb='+Date.now()).then(function(r){ if(!r.ok) throw new Error('noweeks'); return r.json() })
-   .then(function(w){ WEEKS=w; useWeek(w.current||1,true) })
+   .then(function(w){ WEEKS=w; useWeek(autoWeek(),true) })
    .catch(function(){
      fetch('plan.json?cb='+Date.now()).then(function(r){return r.json()}).then(function(j){ WEEKS=null; useWeek(null,true,j) })
       .catch(function(){ document.getElementById('daySub').textContent='تعذّر تحميل خطة الأسبوع (plan.json)' });
@@ -1661,7 +1676,7 @@ function drawWeeks(){
       if(an) an.textContent=noteLine(s);
     });
   })();
-  var cur=(WEEKS&&WEEKS.current)||1;
+  var cur=autoWeek();
   var ORD=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر'];
   for(var i=1;i<=12;i++){
     var b=document.createElement('button');
@@ -1696,7 +1711,7 @@ function closeWeeks(noHist){
   var bt=document.getElementById('backToday'); if(bt) bt.onclick=function(){ showDay(TODAYK); replaceView({view:'day',day:TODAYK,week:WEEK}) };
   var x=document.getElementById('wkClose'); if(x) x.onclick=function(){ closeWeeks() };
   var m=document.getElementById('wkMask'); if(m) m.onclick=function(){ closeWeeks() };
-  var cb=document.getElementById('wkCurBtn'); if(cb) cb.onclick=function(){ if(WEEKS) useWeek(WEEKS.current||1); closeWeeks() };
+  var cb=document.getElementById('wkCurBtn'); if(cb) cb.onclick=function(){ if(WEEKS) useWeek(autoWeek()); closeWeeks() };
 })();
 
 </script>
@@ -1874,19 +1889,19 @@ main{padding:10px 12px 90px}
   var anchor=document.querySelector('main .daynav')||g('parts');
   main.insertBefore(bar, anchor);
 
-  function curWeek(){ var n=(typeof WEEK!=='undefined'&&WEEK!=null)?WEEK:((WEEKS&&WEEKS.current)||1); return n }
+  function curWeek(){ var n=(typeof WEEK!=='undefined'&&WEEK!=null)?WEEK:autoWeek(); return n }
   function paintWeek(){
     var n=curWeek();
     g('wbNum').textContent='الأسبوع '+(ORD[n-1]||ar(n));
     var has=0; for(var q=1;q<=12;q++){ try{ if(weekData(q)) has++ }catch(e){} }
     g('wbSub').textContent='دورة ١٢ أسبوع · فيه جدول لـ'+ar(has)+' أسابيع';
     g('wbPrev').disabled=(n<=1); g('wbNext').disabled=(n>=12);
-    var cw=(typeof WEEKS!=='undefined'&&WEEKS&&WEEKS.current)?WEEKS.current:n;
+    var cw=autoWeek();
     var bw=g('wbBack');
     if(!bw){
       bw=document.createElement('button'); bw.type='button'; bw.id='wbBack';
       bw.textContent='\u21a9 ارجع للأسبوع الحالي';
-      bw.onclick=function(){ goWeek((typeof WEEKS!=='undefined'&&WEEKS&&WEEKS.current)||1) };
+      bw.onclick=function(){ goWeek(autoWeek()) };
       var mm=g('wbMain'); if(mm) mm.appendChild(bw);
     }
     bw.style.display=(n===cw)?'none':'';
@@ -2140,7 +2155,7 @@ main{padding:10px 12px 90px}
   function curWeekNum(){
     var n=null;
     try{ if(typeof WEEK!=='undefined' && WEEK!=null) n=WEEK }catch(e){}
-    if(n==null){ try{ if(typeof WEEKS!=='undefined' && WEEKS && WEEKS.current) n=WEEKS.current }catch(e){} }
+    if(n==null){ try{ n=autoWeek() }catch(e){} }
     return n||BASEWK;
   }
   function pagesForWeekDay(wk,dk){
