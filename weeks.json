@@ -1,7 +1,7 @@
 {
  "cycle": 12,
- "current": 6,
- "updated": "2026-12-12",
+ "current": 8,
+ "updated": "2026-12-18",
  "note": "الجدول من كتاب «خطة تثبيت ختمة في ٣ أشهر» + قرار عايشة (٩ ديسمبر ٧:٣٢): الجمعة أجازة في كل الأسابيع، والخميس بياخد محتوى السبت بتاع الكتاب. الزحزفة: الأحد←السبت … الأربعاء←الثلاثاء، الخميس←الأربعاء، السبت←الخميس.",
  "mapping": "book-shifted-one-day-friday-rest",
  "variant": "final",
@@ -624,6 +624,97 @@
     "thu": {
      "special": "سرد تراكمي",
      "msg": "سرد تراكمي لنصاب الأسبوع",
+     "name": "الخميس"
+    },
+    "fri": {
+     "special": "أجازة",
+     "msg": "الجمعة — أجازة 🌸 يوم راحة، مفيش ورد النهاردة.",
+     "name": "الجمعة"
+    }
+   }
+  },
+  "8": {
+   "title": "الأسبوع الثامن",
+   "source": "طلب عايشة ١٨ ديسمبر ٢٠٢٦ (قرار نهائي): التثبيت ٣٦–٤٠، القريب ٣٥–٣٩، البعيد أجزاء ١–٥، الخميس يوم الهمة، الجمعة أجازة، والاختبار بره الجدول",
+   "days": {
+    "sat": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 36
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 35
+     },
+     "baaeed": {
+      "unit": "juz",
+      "value": 1
+     },
+     "name": "السبت"
+    },
+    "sun": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 37
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 36
+     },
+     "baaeed": {
+      "unit": "juz",
+      "value": 2
+     },
+     "name": "الأحد"
+    },
+    "mon": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 38
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 37
+     },
+     "baaeed": {
+      "unit": "juz",
+      "value": 3
+     },
+     "name": "الاثنين"
+    },
+    "tue": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 39
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 38
+     },
+     "baaeed": {
+      "unit": "juz",
+      "value": 4
+     },
+     "name": "الثلاثاء"
+    },
+    "wed": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 40
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 39
+     },
+     "baaeed": {
+      "unit": "juz",
+      "value": 5
+     },
+     "name": "الأربعاء"
+    },
+    "thu": {
+     "special": "يوم الهمة",
+     "msg": "يوم الهمة — ورد كبير، خدي وقتك",
      "name": "الخميس"
     },
     "fri": {
