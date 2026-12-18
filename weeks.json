@@ -541,6 +541,97 @@
      "name": "الجمعة"
     }
    }
+  },
+  "7": {
+   "title": "الأسبوع السابع",
+   "source": "طلب عايشة ١٨ ديسمبر ٢٠٢٦ ٣:٣٣ص (وأكدته ٣:٣٤ص): الحفظ ٣١–٣٥، القريب ٣٠–٣٤، البعيد أجزاء ١٣–١٧، الخميس سرد تراكمي، الجمعة أجازة",
+   "days": {
+    "sat": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 31
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 30
+     },
+     "baaeed": {
+      "unit": "juz",
+      "value": 13
+     },
+     "name": "السبت"
+    },
+    "sun": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 32
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 31
+     },
+     "baaeed": {
+      "unit": "juz",
+      "value": 14
+     },
+     "name": "الأحد"
+    },
+    "mon": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 33
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 32
+     },
+     "baaeed": {
+      "unit": "juz",
+      "value": 15
+     },
+     "name": "الاثنين"
+    },
+    "tue": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 34
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 33
+     },
+     "baaeed": {
+      "unit": "juz",
+      "value": 16
+     },
+     "name": "الثلاثاء"
+    },
+    "wed": {
+     "hifz": {
+      "unit": "hizb",
+      "value": 35
+     },
+     "qareeb": {
+      "unit": "hizb",
+      "value": 34
+     },
+     "baaeed": {
+      "unit": "juz",
+      "value": 17
+     },
+     "name": "الأربعاء"
+    },
+    "thu": {
+     "special": "سرد تراكمي",
+     "msg": "سرد تراكمي لنصاب الأسبوع",
+     "name": "الخميس"
+    },
+    "fri": {
+     "special": "أجازة",
+     "msg": "الجمعة — أجازة 🌸 يوم راحة، مفيش ورد النهاردة.",
+     "name": "الجمعة"
+    }
+   }
   }
  }
 }
